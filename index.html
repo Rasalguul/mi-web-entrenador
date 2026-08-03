@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mi Web | Entrenador Personal y Culturismo</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0b0b0b;
+            color: #ffffff;
+            line-height: 1.6;
+        }
+
+        header {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 20px;
+            background:
+                linear-gradient(rgba(0,0,0,.65), rgba(0,0,0,.9)),
+                radial-gradient(circle at center, #333 0%, #111 45%, #000 100%);
+        }
+
+        .hero {
+            max-width: 900px;
+        }
+
+        .hero h1 {
+            font-size: clamp(45px, 8vw, 90px);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+        }
+
+        .hero h1 span {
+            color: #e31b23;
+        }
+
+        .hero p {
+            font-size: 22px;
+            color: #cccccc;
+            margin-bottom: 30px;
+        }
+
+        .boton {
+            display: inline-block;
+            padding: 15px 28px;
+            margin: 8px;
+            background: #e31b23;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 5px;
+        }
+
+        .boton:hover {
+            background: #ff3038;
+        }
+
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: #111;
+            border-bottom: 1px solid #333;
+            text-align: center;
+            padding: 15px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 0 12px;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            color: #e31b23;
+        }
+
+        section {
+            max-width: 1100px;
+            margin: auto;
+            padding: 80px 20px;
+        }
+
+        h2 {
+            font-size: 38px;
+            text-align: center;
+            margin-bottom: 45px;
+            text-transform: uppercase;
+        }
+
+        h2 span {
+            color: #e31b23;
+        }
+
+        .sobre {
+            text-align: center;
+            max-width: 800px;
+            margin: auto;
+            color: #cccccc;
+            font-size: 18px;
+        }
+
+        .tarjetas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+        }
+
+        .tarjeta {
+            background: #171717;
+            border: 1px solid #2d2d2d;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .tarjeta h3 {
+            color: #e31b23;
+            margin-bottom: 12px;
+        }
+
+        .tarjeta p {
+            color: #bbbbbb;
+        }
+
+        .galeria {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .foto {
+            height: 250px;
+            background: #202020;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #777;
+            border: 1px solid #333;
+        }
+
+        .youtube {
+            text-align: center;
+        }
+
+        .youtube p {
+            color: #bbb;
+            margin-bottom: 25px;
+        }
+
+        .redes {
+            text-align: center;
+        }
+
+        .redes a {
+            display: inline-block;
+            margin: 8px;
+            padding: 12px 20px;
+            border: 1px solid #444;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .redes a:hover {
+            border-color: #e31b23;
+            color: #e31b23;
+        }
+
+        footer {
+            background: #050505;
+            border-top: 1px solid #222;
+            text-align: center;
+            padding: 30px 20px;
+            color: #777;
+        }
+
+        @media (max-width: 700px) {
+            nav a {
+                display: inline-block;
+                margin: 5px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header id="inicio">
+        <div class="hero">
+            <h1>Tu <span>Nombre</span></h1>
+            <p>Entrenador Personal · Culturismo · Disciplina · Progreso</p>
+
+            <a class="boton" href="#contacto">CONTACTAR</a>
+            <a class="boton" href="#entrenamiento">VER ENTRENAMIENTO</a>
+        </div>
+    </header>
+
+    <nav>
+        <a href="#inicio">Inicio</a>
+        <a href="#sobre-mi">Sobre mí</a>
+        <a href="#entrenamiento">Entrenamiento</a>
+        <a href="#galeria">Fotos</a>
+        <a href="#youtube">YouTube</a>
+        <a href="#proyectos">Proyectos</a>
+        <a href="#contacto">Contacto</a>
+    </nav>
+
+    <section id="sobre-mi">
+        <h2>Sobre <span>mí</span></h2>
+
+        <div class="sobre">
+            <p>
+                Bienvenido a mi página personal.
+                Soy entrenador personal especializado en culturismo
+                y entrenamiento físico.
+            </p>
+
+            <br>
+
+            <p>
+                Aquí podrás conocer mi trabajo, mis entrenamientos,
+                mis proyectos, mis vídeos y mi evolución.
+            </p>
+        </div>
+    </section>
+
+    <section id="entrenamiento">
+        <h2>Mi <span>entrenamiento</span></h2>
+
+        <div class="tarjetas">
+
+            <div class="tarjeta">
+                <h3>🏋️ Entrenamiento</h3>
+                <p>
+                    Planificación de entrenamientos orientados
+                    al desarrollo muscular y al rendimiento.
+                </p>
+            </div>
+
+            <div class="tarjeta">
+                <h3>💪 Culturismo</h3>
+                <p>
+                    Trabajo enfocado en hipertrofia, técnica,
+                    progresión y disciplina.
+                </p>
+            </div>
+
+            <div class="tarjeta">
+                <h3>📈 Progreso</h3>
+                <p>
+                    Seguimiento de la evolución y adaptación
+                    del entrenamiento.
+                </p>
+            </div>
+
+            <div class="tarjeta">
+                <h3>🔥 Disciplina</h3>
+                <p>
+                    Constancia, esfuerzo y compromiso para
+                    conseguir objetivos.
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="galeria">
+        <h2>Mi <span>galería</span></h2>
+
+        <div class="galeria">
+            <div class="foto">Aquí irá tu foto 1</div>
+            <div class="foto">Aquí irá tu foto 2</div>
+            <div class="foto">Aquí irá tu foto 3</div>
+            <div class="foto">Aquí irá tu foto 4</div>
+        </div>
+    </section>
+
+    <section id="youtube">
+        <h2>Mi canal de <span>YouTube</span></h2>
+
+        <div class="youtube">
+            <p>
+                Entrenamientos, culturismo, consejos y vídeos
+                sobre mi trabajo.
+            </p>
+
+            <a class="boton" href="#" target="_blank">
+                ▶ VER MI YOUTUBE
+            </a>
+        </div>
+    </section>
+
+    <section id="proyectos">
+        <h2>Mis <span>proyectos</span></h2>
+
+        <div class="tarjetas">
+
+            <div class="tarjeta">
+                <h3>🤖 ChatGPT</h3>
+                <p>
+                    Mis trabajos, herramientas y proyectos
+                    desarrollados utilizando ChatGPT.
+                </p>
+                <br>
+                <a class="boton" href="#">Ver proyectos</a>
+            </div>
+
+            <div class="tarjeta">
+                <h3>💻 GitHub</h3>
+                <p>
+                    Mis proyectos tecnológicos y trabajos
+                    publicados en GitHub.
+                </p>
+                <br>
+                <a class="boton" href="#" target="_blank">Mi GitHub</a>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="contacto">
+        <h2><span>Contacto</span></h2>
+
+        <div class="redes">
+
+            <p>
+                Puedes encontrarme también en mis redes sociales:
+            </p>
+
+            <br>
+
+            <a href="#" target="_blank">Instagram</a>
+            <a href="#" target="_blank">TikTok</a>
+            <a href="#" target="_blank">Facebook</a>
+
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2026 Tu Nombre · Entrenador Personal y Culturismo</p>
+    </footer>
+
+</body>
+</html>
