@@ -231,6 +231,48 @@ vertical-align: middle;
     height: auto;
     display: block;
 }
+        .menu {
+    position: relative;
+    text-align: center;
+    padding: 15px;
+}
+
+.menu-boton {
+    background: #222;
+    color: white;
+    border: 1px solid #555;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+.menu-contenido {
+    display: none;
+    position: absolute;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #171717;
+    min-width: 220px;
+    border-radius: 8px;
+    z-index: 1000;
+}
+
+.menu-contenido a {
+    display: block;
+    color: white;
+    text-decoration: none;
+    padding: 12px 20px;
+}
+
+.menu-contenido a:hover {
+    background: #333;
+}
+
+.menu:hover .menu-contenido {
+    display: block;
+}
     </style>
 </head>
 
@@ -246,15 +288,20 @@ vertical-align: middle;
         </div>
     </header>
 
-    <nav>
-        <a href="#inicio">Inicio</a>
-        <a href="#sobre-mi">Sobre mí</a>
-        <a href="#entrenamiento">Entrenamiento</a>
-        <a href="#galeria">Fotos</a>
-        <a href="#youtube">YouTube</a>
-        <a href="#proyectos">Proyectos</a>
-        <a href="#contacto">Contacto</a>
-    </nav>
+  <nav class="menu">
+    <button class="menu-boton">☰ MENÚ</button>
+
+    <div class="menu-contenido">
+        <a href="index.html">Inicio</a>
+        <a href="sobre-mi.html">Sobre mí</a>
+        <a href="entrenamiento.html">Entrenamiento</a>
+        <a href="fotos.html">Fotos</a>
+        <a href="youtube.html">YouTube</a>
+        <a href="proyectos.html">Proyectos</a>
+        <a href="contacto.html">Contacto</a>
+        <a href="login.html">🔐 Zona usuarios</a>
+    </div>
+</nav>
 
     <section id="sobre-mi">
         <h2>Sobre <span>mí</span></h2>
