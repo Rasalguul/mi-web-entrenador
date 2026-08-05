@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Sobre mí | Thomas Duncan Orozco</title>
 
     <style>
@@ -19,51 +20,119 @@
 
         header {
             text-align: center;
-            padding: 40px 20px;
+            padding: 45px 20px;
             background: #111;
         }
 
-        nav {
+        header h1 {
+            margin: 0 0 10px;
+        }
+
+        header p {
+            margin: 0;
+            color: #ccc;
+        }
+
+        .menu {
+            position: relative;
             text-align: center;
             padding: 15px;
             background: #151515;
         }
 
-        nav a {
+        .menu-boton {
+            background: #222;
             color: white;
-            text-decoration: none;
-            margin: 0 12px;
-            font-weight: bold;
+            border: 1px solid #555;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 6px;
         }
 
-        nav a:hover {
-            color: #aaa;
+        .menu-contenido {
+            display: none;
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #171717;
+            min-width: 220px;
+            border-radius: 8px;
+            z-index: 1000;
+        }
+
+        .menu-contenido a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+        }
+
+        .menu-contenido a:hover {
+            background: #333;
+        }
+
+        .menu:hover .menu-contenido {
+            display: block;
         }
 
         main {
-            max-width: 900px;
-            margin: 40px auto;
+            max-width: 1000px;
+            margin: 60px auto;
             padding: 20px;
-            text-align: center;
         }
 
-        .foto {
-            width: 280px;
-            max-width: 90%;
-            border-radius: 12px;
-            margin-top: 25px;
+        .sobre-contenido {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 50px;
         }
 
-        p {
+        .texto {
+            flex: 1;
+        }
+
+        .texto h2 {
+            font-size: 38px;
+            margin-top: 0;
+        }
+
+        .texto h2 span {
+            color: #aaa;
+        }
+
+        .texto p {
+            color: #ccc;
             font-size: 18px;
             line-height: 1.7;
         }
 
+        .foto {
+            width: 280px;
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            display: block;
+        }
+
         @media (max-width: 700px) {
-            nav a {
-                display: inline-block;
-                margin: 5px;
-                font-size: 13px;
+            .sobre-contenido {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .texto h2 {
+                font-size: 30px;
+            }
+
+            .texto p {
+                font-size: 16px;
+            }
+
+            .foto {
+                width: 280px;
             }
         }
     </style>
@@ -73,35 +142,52 @@
 
 <header>
     <h1>Thomas Duncan Orozco</h1>
-    <p>Entrenador Personal · Culturismo · Composición Corporal</p>
+    <p>Entrenador personal · Culturismo · Composición corporal</p>
 </header>
 
-<nav>
-    <a href="index.html">Inicio</a>
-    <a href="sobre-mi.html">Sobre mí</a>
-    <a href="entrenamiento.html">Entrenamiento</a>
-    <a href="fotos.html">Fotos</a>
-    <a href="youtube.html">YouTube</a>
-    <a href="proyectos.html">Proyectos</a>
-    <a href="contacto.html">Contacto</a>
+<nav class="menu">
+    <button class="menu-boton">☰ MENÚ</button>
+
+    <div class="menu-contenido">
+        <a href="index.html">Inicio</a>
+        <a href="sobre-mi.html">Sobre mí</a>
+        <a href="entrenamiento.html">Entrenamiento</a>
+        <a href="fotos.html">Fotos</a>
+        <a href="youtube.html">YouTube</a>
+        <a href="proyectos.html">Proyectos</a>
+        <a href="contacto.html">Contacto</a>
+        <a href="login.html">🔐 Zona usuarios</a>
+    </div>
 </nav>
 
 <main>
-    <h2>Sobre mí</h2>
 
-    <p>
-        Bienvenido a mi página personal.
-    </p>
+    <div class="sobre-contenido">
 
-    <p>
-        Soy entrenador personal especializado en culturismo,
-        entrenamiento físico y composición corporal.
-    </p>
+        <div class="texto">
+            <h2>Sobre <span>mí</span></h2>
 
-    <p>
-        Aquí podrás conocer mi trabajo, mis entrenamientos,
-        mis proyectos, mis vídeos y mi evolución.
-    </p>
+            <p>
+                Bienvenido a mi página personal.
+                Soy entrenador personal especializado en culturismo
+                y entrenamiento físico.
+            </p>
+
+            <p>
+                Aquí podrás conocer mi trabajo, mis entrenamientos,
+                mis proyectos, mis vídeos y mi evolución.
+            </p>
+        </div>
+
+        <div>
+            <img
+                class="foto"
+                src="Screenshot_2026-08-04-18-36-55-703_com.miui.gallery.jpg"
+                alt="Thomas Duncan Orozco">
+        </div>
+
+    </div>
+
 </main>
 
 </body>
