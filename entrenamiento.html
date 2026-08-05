@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Entrenamiento | Thomas Duncan Orozco</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0b0b0b;
+            color: white;
+        }
+
+        header {
+            text-align: center;
+            padding: 45px 20px;
+            background: #111;
+        }
+
+        header h1 {
+            margin: 0 0 10px;
+        }
+
+        header p {
+            margin: 0;
+            color: #ccc;
+        }
+
+        .menu {
+            position: relative;
+            text-align: center;
+            padding: 15px;
+            background: #151515;
+        }
+
+        .menu-boton {
+            background: #222;
+            color: white;
+            border: 1px solid #555;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 6px;
+        }
+
+        .menu-contenido {
+            display: none;
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #171717;
+            min-width: 220px;
+            border-radius: 8px;
+            z-index: 1000;
+        }
+
+        .menu-contenido a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+        }
+
+        .menu-contenido a:hover {
+            background: #333;
+        }
+
+        .menu:hover .menu-contenido {
+            display: block;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 60px auto;
+            padding: 20px;
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 38px;
+            margin-bottom: 20px;
+        }
+
+        h2 span {
+            color: #aaa;
+        }
+
+        .intro {
+            color: #ccc;
+            font-size: 18px;
+            line-height: 1.7;
+            max-width: 750px;
+            margin: 0 auto 40px;
+        }
+
+        .tarjetas {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .tarjeta {
+            width: 280px;
+            padding: 25px;
+            background: #171717;
+            border: 1px solid #333;
+            border-radius: 10px;
+        }
+
+        .tarjeta h3 {
+            margin-top: 0;
+        }
+
+        .tarjeta p {
+            color: #ccc;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 700px) {
+            .tarjeta {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Thomas Duncan Orozco</h1>
+    <p>Entrenador personal · Culturismo · Composición corporal</p>
+</header>
+
+<nav class="menu">
+    <button class="menu-boton">☰ MENÚ</button>
+
+    <div class="menu-contenido">
+        <a href="index.html">Inicio</a>
+        <a href="sobre-mi.html">Sobre mí</a>
+        <a href="entrenamiento.html">Entrenamiento</a>
+        <a href="fotos.html">Fotos</a>
+        <a href="youtube.html">YouTube</a>
+        <a href="proyectos.html">Proyectos</a>
+        <a href="contacto.html">Contacto</a>
+        <a href="login.html">🔐 Zona usuarios</a>
+    </div>
+</nav>
+
+<main>
+
+    <h2>Mi <span>entrenamiento</span></h2>
+
+    <p class="intro">
+        En esta sección podrás conocer mi forma de trabajar,
+        diferentes métodos de entrenamiento y todo lo relacionado
+        con el desarrollo muscular y la composición corporal.
+    </p>
+
+    <div class="tarjetas">
+
+        <div class="tarjeta">
+            <h3>💪 Hipertrofia</h3>
+            <p>
+                Trabajo orientado al desarrollo muscular,
+                mejorando progresivamente el volumen y el rendimiento.
+            </p>
+        </div>
+
+        <div class="tarjeta">
+            <h3>🏋️ Fuerza</h3>
+            <p>
+                Entrenamientos estructurados para mejorar la fuerza
+                y el rendimiento en los principales ejercicios.
+            </p>
+        </div>
+
+        <div class="tarjeta">
+            <h3>🔥 Composición corporal</h3>
+            <p>
+                Estrategias de entrenamiento enfocadas en mejorar
+                la relación entre masa muscular y grasa corporal.
+            </p>
+        </div>
+
+    </div>
+
+</main>
+
+</body>
+</html>
