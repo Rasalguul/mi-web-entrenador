@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Acceso de usuarios | Thomas Duncan Orozco</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0b0b0b;
+            color: white;
+        }
+
+        header {
+            text-align: center;
+            padding: 45px 20px;
+            background: #111;
+        }
+
+        header h1 {
+            margin: 0 0 10px;
+        }
+
+        header p {
+            color: #ccc;
+        }
+
+        .menu {
+            position: relative;
+            text-align: center;
+            padding: 15px;
+            background: #151515;
+        }
+
+        .menu-boton {
+            background: #222;
+            color: white;
+            border: 1px solid #555;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 6px;
+        }
+
+        .menu-contenido {
+            display: none;
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #171717;
+            min-width: 220px;
+            border-radius: 8px;
+            z-index: 1000;
+        }
+
+        .menu-contenido a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+        }
+
+        .menu-contenido a:hover {
+            background: #333;
+        }
+
+        .menu:hover .menu-contenido {
+            display: block;
+        }
+
+        main {
+            min-height: 65vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .login {
+            width: 100%;
+            max-width: 420px;
+            background: #171717;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 35px;
+        }
+
+        .login h2 {
+            text-align: center;
+            margin-top: 0;
+            font-size: 30px;
+        }
+
+        .login h2 span {
+            color: #aaa;
+        }
+
+        .login p {
+            text-align: center;
+            color: #bbb;
+            line-height: 1.6;
+        }
+
+        .campo {
+            margin-top: 20px;
+        }
+
+        .campo label {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .campo input {
+            width: 100%;
+            padding: 13px;
+            border-radius: 6px;
+            border: 1px solid #444;
+            background: #0d0d0d;
+            color: white;
+            font-size: 16px;
+        }
+
+        .boton-login {
+            width: 100%;
+            margin-top: 25px;
+            padding: 13px;
+            border: 1px solid #555;
+            border-radius: 6px;
+            background: #222;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .boton-login:hover {
+            background: #333;
+        }
+
+        .recuperar {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #ccc;
+            text-decoration: none;
+        }
+
+        .recuperar:hover {
+            color: white;
+        }
+
+        .volver {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: #aaa;
+            text-decoration: none;
+        }
+
+        @media (max-width: 700px) {
+            .login {
+                padding: 25px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Thomas Duncan Orozco</h1>
+    <p>Entrenador personal · Culturismo · Composición corporal</p>
+</header>
+
+<nav class="menu">
+    <button class="menu-boton">☰ MENÚ</button>
+
+    <div class="menu-contenido">
+        <a href="index.html">Inicio</a>
+        <a href="sobre-mi.html">Sobre mí</a>
+        <a href="entrenamiento.html">Entrenamiento</a>
+        <a href="fotos.html">Fotos</a>
+        <a href="youtube.html">YouTube</a>
+        <a href="proyectos.html">Proyectos</a>
+        <a href="contacto.html">Contacto</a>
+        <a href="login.html">🔐 Zona usuarios</a>
+    </div>
+</nav>
+
+<main>
+
+    <div class="login">
+
+        <h2>Zona de <span>usuarios</span></h2>
+
+        <p>
+            Accede a tu espacio personal para consultar
+            tus rutinas, vídeos y contenido.
+        </p>
+
+        <form>
+
+            <div class="campo">
+                <label for="email">Correo electrónico</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Tu correo electrónico"
+                    required>
+            </div>
+
+            <div class="campo">
+                <label for="password">Contraseña</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Tu contraseña"
+                    required>
+            </div>
+
+            <button class="boton-login" type="submit">
+                Iniciar sesión
+            </button>
+
+        </form>
+
+        <a class="recuperar" href="#">
+            ¿Has olvidado tu contraseña?
+        </a>
+
+        <a class="volver" href="index.html">
+            ← Volver a Inicio
+        </a>
+
+    </div>
+
+</main>
+
+</body>
+</html>
