@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>YouTube | Thomas Duncan Orozco</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0b0b0b;
+            color: white;
+        }
+
+        header {
+            text-align: center;
+            padding: 45px 20px;
+            background: #111;
+        }
+
+        header h1 {
+            margin: 0 0 10px;
+        }
+
+        header p {
+            color: #ccc;
+        }
+
+        .menu {
+            position: relative;
+            text-align: center;
+            padding: 15px;
+            background: #151515;
+        }
+
+        .menu-boton {
+            background: #222;
+            color: white;
+            border: 1px solid #555;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 6px;
+        }
+
+        .menu-contenido {
+            display: none;
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #171717;
+            min-width: 220px;
+            border-radius: 8px;
+            z-index: 1000;
+        }
+
+        .menu-contenido a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+        }
+
+        .menu-contenido a:hover {
+            background: #333;
+        }
+
+        .menu:hover .menu-contenido {
+            display: block;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 60px auto;
+            padding: 20px;
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 38px;
+        }
+
+        h2 span {
+            color: #aaa;
+        }
+
+        .youtube {
+            margin-top: 40px;
+        }
+
+        .youtube p {
+            color: #ccc;
+            font-size: 18px;
+            line-height: 1.7;
+        }
+
+        .boton {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 14px 25px;
+            background: #222;
+            border: 1px solid #555;
+            border-radius: 7px;
+            color: white;
+            text-decoration: none;
+        }
+
+        .boton:hover {
+            background: #333;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Thomas Duncan Orozco</h1>
+    <p>Entrenador personal · Culturismo · Composición corporal</p>
+</header>
+
+<nav class="menu">
+    <button class="menu-boton">☰ MENÚ</button>
+
+    <div class="menu-contenido">
+        <a href="index.html">Inicio</a>
+        <a href="sobre-mi.html">Sobre mí</a>
+        <a href="entrenamiento.html">Entrenamiento</a>
+        <a href="fotos.html">Fotos</a>
+        <a href="youtube.html">YouTube</a>
+        <a href="proyectos.html">Proyectos</a>
+        <a href="contacto.html">Contacto</a>
+        <a href="login.html">🔐 Zona usuarios</a>
+    </div>
+</nav>
+
+<main>
+
+    <h2>Mi canal de <span>YouTube</span></h2>
+
+    <div class="youtube">
+
+        <p>
+            Entrenamientos, culturismo, consejos y vídeos
+            sobre mi trabajo.
+        </p>
+
+        <a class="boton" href="#" target="_blank">
+            ▶ VER MI YOUTUBE
+        </a>
+
+    </div>
+
+</main>
+
+</body>
+</html>
