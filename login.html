@@ -205,7 +205,7 @@
             tus rutinas, vídeos y contenido.
         </p>
 
-        <form>
+       <form id="loginForm">
 
             <div class="campo">
                 <label for="email">Correo electrónico</label>
@@ -244,6 +244,36 @@
     </div>
 
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+<script>
+    const SUPABASE_URL = "https://ojvgnwntoypxurkptubv.supabase.co";
+
+    const SUPABASE_KEY = sb_publishable_LIJzOkLtmoztuWbRQ2l7LA_lOPw8byp;
+
+    const supabaseClient = supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+
+    document.getElementById("loginForm").addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const email = document.getElementById("email").value;
+        const password = document.getElementById("password").value;
+
+        const { error } = await supabaseClient.auth.signInWithPassword({
+            email: email,
+            password: password
+        });
+
+        if (error) {
+            alert("Correo o contraseña incorrectos.");
+            return;
+        }
+
+        window.location.href = "index.html";
+    });
+</script>
 </body>
 </html>
