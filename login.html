@@ -265,9 +265,9 @@
             return;
         }
 
-        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-            redirectTo: "https://rasalguul.github.io/mi-web-entrenador/restablecer-contrasena.html"
-        });
+       const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+    redirectTo: "https://rasalguul.github.io/mi-web-entrenador/restablecer-contrasena.html"
+});
 
         if (error) {
             alert("Error al enviar el correo: " + error.message);
