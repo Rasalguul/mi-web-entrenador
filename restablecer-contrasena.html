@@ -174,12 +174,7 @@
         SUPABASE_URL,
         SUPABASE_KEY
     );
-const params = new URLSearchParams(window.location.search);
-const code = params.get("code");
 
-if (code) {
-    await supabaseClient.auth.exchangeCodeForSession(code);
-}
     const formulario = document.getElementById("resetForm");
     const mensaje = document.getElementById("mensaje");
 
