@@ -247,15 +247,34 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-    const SUPABASE_URL = "https://ojvgnwntoypxurkptubv.supabase.co;"
+    const SUPABASE_URL = "https://ojvgnwntoypxurkptubv.supabase.co"
 
-    const SUPABASE_KEY = "sb_publishable_LIJzOkLtmoztuWbRQ2l7LA_lOPw8byp;"
+    const SUPABASE_KEY = "sb_publishable_LIJzOkLtmoztuWbRQ2l7LA_lOPw8byp"
 
     const supabaseClient = supabase.createClient(
         SUPABASE_URL,
         SUPABASE_KEY
     );
+    document.querySelector(".recuperar").addEventListener("click", async function(event) {
+        event.preventDefault();
 
+        const email = document.getElementById("email").value.trim();
+
+        if (!email) {
+            alert("Escribe primero tu correo electrónico.");
+            return;
+        }
+
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+            redirectTo: "https://rasalgul.github.io/mi-web-entrenador/restablecer-contrasena.html"
+        });
+
+        if (error) {
+            alert("Error al enviar el correo: " + error.message);
+        } else {
+            alert("Te hemos enviado un correo para restablecer tu contraseña.");
+        }
+    });
     document.getElementById("loginForm").addEventListener("submit", async function(event) {
         event.preventDefault();
 
