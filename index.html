@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Mi Web | Entrenador Personal y Culturismo</title>
+    <link rel="stylesheet" href="css/navigation.css">
 
     <style>
         * {
@@ -51,7 +52,7 @@ background-repeat: no-repeat;
         }
 
         .hero h1 span {
-            color: #e31b23;
+            color: #ffd000;
         }
 
         .hero p {
@@ -64,15 +65,15 @@ background-repeat: no-repeat;
             display: inline-block;
             padding: 15px 28px;
             margin: 8px;
-            background: #e31b23;
-            color: white;
+            background: #ffd000;
+            color: #111;
             text-decoration: none;
             font-weight: bold;
             border-radius: 5px;
         }
 
         .boton:hover {
-            background: #ff3038;
+            background: #ffe45c;
         }
 
         nav {
@@ -93,7 +94,7 @@ background-repeat: no-repeat;
         }
 
         nav a:hover {
-            color: #e31b23;
+            color: #ffd000;
         }
 
         section {
@@ -110,7 +111,7 @@ background-repeat: no-repeat;
         }
 
         h2 span {
-            color: #e31b23;
+            color: #ffd000;
         }
 
         .sobre {
@@ -120,24 +121,26 @@ background-repeat: no-repeat;
             color: #cccccc;
             font-size: 18px;
             width: 55%;
-display: inline-block;
-vertical-align: middle;
+            display: inline-block;
+            vertical-align: middle;
         }
-       .sobre-imagen {
-    display: inline-block;
-    width: 35%;
-    vertical-align: middle;
-    text-align: center;
-    margin-top: 0;
-}
-.sobre-imagen img {
-    width: 280px;
-    max-width: 90%;
-    height: auto;
-    display: block;
-    margin: 0 auto;
-    border-radius: 10px;
-}
+
+        .sobre-imagen {
+            display: inline-block;
+            width: 35%;
+            vertical-align: middle;
+            text-align: center;
+            margin-top: 0;
+        }
+
+        .sobre-imagen img {
+            width: 280px;
+            max-width: 90%;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            border-radius: 10px;
+        }
 
         .tarjetas {
             display: grid;
@@ -154,7 +157,7 @@ vertical-align: middle;
         }
 
         .tarjeta h3 {
-            color: #e31b23;
+            color: #ffd000;
             margin-bottom: 12px;
         }
 
@@ -203,8 +206,8 @@ vertical-align: middle;
         }
 
         .redes a:hover {
-            border-color: #e31b23;
-            color: #e31b23;
+            border-color: #ffd000;
+            color: #ffd000;
         }
 
         footer {
@@ -220,59 +223,18 @@ vertical-align: middle;
                 display: inline-block;
                 margin: 5px;
                 font-size: 13px;
-             }
+            }
 
-    .sobre-imagen {
-        margin-top: 25px;   
+            .sobre-imagen {
+                margin-top: 25px;
             }
         }
+
         img {
-    max-width: 100%;
-    height: auto;
-    display: block;
-}
-        .menu {
-    position: relative;
-    text-align: center;
-    padding: 15px;
-}
-
-.menu-boton {
-    background: #222;
-    color: white;
-    border: 1px solid #555;
-    padding: 10px 20px;
-    font-size: 16px;
-    cursor: pointer;
-    border-radius: 6px;
-}
-
-.menu-contenido {
-    display: none;
-    position: absolute;
-    top: 60px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #171717;
-    min-width: 220px;
-    border-radius: 8px;
-    z-index: 1000;
-}
-
-.menu-contenido a {
-    display: block;
-    color: white;
-    text-decoration: none;
-    padding: 12px 20px;
-}
-
-.menu-contenido a:hover {
-    background: #333;
-}
-
-.menu:hover .menu-contenido {
-    display: block;
-}
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
     </style>
 </head>
 
@@ -288,31 +250,20 @@ vertical-align: middle;
         </div>
     </header>
 
-  <nav class="menu">
-    <button class="menu-boton">☰ MENÚ</button>
+    <nav class="menu">
+        <button class="menu-boton">☰ MENÚ</button>
 
-    <div class="menu-contenido">
-        <a href="index.html">Inicio</a>
-        <a href="sobre-mi.html">Sobre mí</a>
-        <a href="entrenamiento.html">Entrenamiento</a>
-        <a href="fotos.html">Fotos</a>
-        <a href="youtube.html">YouTube</a>
-        <a href="proyectos.html">Proyectos</a>
-        <a href="contacto.html">Contacto</a>
-        <a href="login.html">🔐 Zona usuarios</a>
-    </div>
-</nav>
-
-   
-   
-
-
-  
-
-   
-
-
-    
+        <div class="menu-contenido">
+            <a href="index.html">Inicio</a>
+            <a href="sobre-mi.html">Sobre mí</a>
+            <a href="entrenamiento.html">Entrenamiento</a>
+            <a href="fotos.html">Fotos</a>
+            <a href="youtube.html">YouTube</a>
+            <a href="proyectos.html">Proyectos</a>
+            <a href="contacto.html">Contacto</a>
+            <a href="login.html">🔐 Zona usuarios</a>
+        </div>
+    </nav>
 
     <footer>
         <p>© 2026 Tu Nombre · Entrenador Personal y Culturismo</p>
