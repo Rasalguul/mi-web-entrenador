@@ -1,4 +1,4 @@
-/* Estilos compartidos de navegación. Primera extracción controlada. */
+/* Navegación compartida */
 .menu {
     position: relative;
     text-align: center;
@@ -24,6 +24,8 @@
     transform: translateX(-50%);
     background: #171717;
     min-width: 220px;
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
     border-radius: 8px;
     z-index: 1000;
 }
@@ -37,6 +39,7 @@
 
 .menu-contenido a:hover {
     background: #333;
+    color: #ffd000;
 }
 
 .menu:hover .menu-contenido {
