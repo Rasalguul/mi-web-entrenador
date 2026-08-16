@@ -9,17 +9,29 @@
 .menu-boton {
     background: #222;
     color: white;
-    border: 1px solid #555;
-    padding: 10px 20px;
-    font-size: 16px;
+    border: 1px solid #666;
+    padding: 14px 28px;
+    font-size: 19px;
+    font-weight: bold;
     cursor: pointer;
-    border-radius: 6px;
+    border-radius: 8px;
+    min-width: 150px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.menu-boton:hover,
+.menu-boton:focus-visible {
+    background: #333;
+    border-color: #e31b23;
+    transform: scale(1.03);
+    outline: none;
 }
 
 .menu-contenido {
     display: none;
     position: absolute;
-    top: 60px;
+    top: 70px;
     left: 50%;
     transform: translateX(-50%);
     background: #171717;
