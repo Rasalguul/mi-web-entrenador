@@ -3,256 +3,52 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Mi Web | Entrenador Personal y Culturismo</title>
     <link rel="stylesheet" href="css/navigation.css">
 
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: #0b0b0b;
-            color: #ffffff;
-            line-height: 1.6;
-        }
-
-        header {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 40px 20px;
-            background:
-    linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.65)),
-    url("IMG_20260804_183501.jpg");
-background-size: cover;
-background-position: center;
-background-repeat: no-repeat;
-        }
-
-        .hero {
-            max-width: 900px;
-        }
-
-        .hero h1 {
-            font-size: clamp(45px, 8vw, 90px);
-            text-transform: uppercase;
-            letter-spacing: 3px;
-            margin-bottom: 15px;
-        }
-
-        .hero h1 span {
-            color: #ffffff;
-        }
-
-        .hero p {
-            font-size: 22px;
-            color: #cccccc;
-            margin-bottom: 30px;
-        }
-
-        .boton {
-            display: inline-block;
-            padding: 15px 28px;
-            margin: 8px;
-            background: #e31b23;
-            color: white;
-            text-decoration: none;
-            font-weight: bold;
-            border-radius: 5px;
-        }
-
-        .boton:hover {
-            background: #ff3038;
-        }
-
-        nav {
-            position: sticky;
-            top: 0;
-            z-index: 10;
-            background: #111;
-            border-bottom: 1px solid #333;
-            text-align: center;
-            padding: 15px;
-        }
-
-        nav a {
-            color: white;
-            text-decoration: none;
-            margin: 0 12px;
-            font-weight: bold;
-        }
-
-        nav a:hover {
-            color: #ffd000;
-        }
-
-        section {
-            max-width: 1100px;
-            margin: auto;
-            padding: 80px 20px;
-        }
-
-        h2 {
-            font-size: 38px;
-            text-align: center;
-            margin-bottom: 45px;
-            text-transform: uppercase;
-        }
-
-        h2 span {
-            color: #ffd000;
-        }
-
-        .sobre {
-            text-align: left;
-            max-width: 800px;
-            margin: auto;
-            color: #cccccc;
-            font-size: 18px;
-            width: 55%;
-            display: inline-block;
-            vertical-align: middle;
-        }
-
-        .sobre-imagen {
-            display: inline-block;
-            width: 35%;
-            vertical-align: middle;
-            text-align: center;
-            margin-top: 0;
-        }
-
-        .sobre-imagen img {
-            width: 280px;
-            max-width: 90%;
-            height: auto;
-            display: block;
-            margin: 0 auto;
-            border-radius: 10px;
-        }
-
-        .tarjetas {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-            gap: 20px;
-        }
-
-        .tarjeta {
-            background: #171717;
-            border: 1px solid #2d2d2d;
-            padding: 30px;
-            border-radius: 10px;
-            text-align: center;
-        }
-
-        .tarjeta h3 {
-            color: #ffd000;
-            margin-bottom: 12px;
-        }
-
-        .tarjeta p {
-            color: #bbbbbb;
-        }
-
-        .galeria {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 15px;
-        }
-
-        .foto {
-            height: 250px;
-            background: #202020;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #777;
-            border: 1px solid #333;
-        }
-
-        .youtube {
-            text-align: center;
-        }
-
-        .youtube p {
-            color: #bbb;
-            margin-bottom: 25px;
-        }
-
-        .redes {
-            text-align: center;
-        }
-
-        .redes a {
-            display: inline-block;
-            margin: 8px;
-            padding: 12px 20px;
-            border: 1px solid #444;
-            color: white;
-            text-decoration: none;
-            border-radius: 5px;
-        }
-
-        .redes a:hover {
-            border-color: #ffd000;
-            color: #ffd000;
-        }
-
-        footer {
-            background: #050505;
-            border-top: 1px solid #222;
-            text-align: center;
-            padding: 30px 20px;
-            color: #777;
-        }
-
-        @media (max-width: 700px) {
-            nav a {
-                display: inline-block;
-                margin: 5px;
-                font-size: 13px;
-            }
-
-            .sobre-imagen {
-                margin-top: 25px;
-            }
-        }
-
-        img {
-            max-width: 100%;
-            height: auto;
-            display: block;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body { font-family: Arial, sans-serif; background: #0b0b0b; color: #ffffff; line-height: 1.6; }
+        header { min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 40px 20px; background: linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.65)), url("IMG_20260804_183501.jpg"); background-size: cover; background-position: center; background-repeat: no-repeat; }
+        .hero { max-width: 900px; }
+        .hero h1 { font-size: clamp(45px, 8vw, 90px); text-transform: uppercase; letter-spacing: 3px; margin-bottom: 15px; }
+        .hero h1 span { color: #ffffff; }
+        .hero p { font-size: 22px; color: #cccccc; margin-bottom: 30px; }
+        .boton { display: inline-block; padding: 15px 28px; margin: 8px; background: #e31b23; color: white; text-decoration: none; font-weight: bold; border-radius: 5px; }
+        .boton:hover { background: #ff3038; }
+        section { max-width: 1100px; margin: auto; padding: 80px 20px; }
+        h2 { font-size: 38px; text-align: center; margin-bottom: 45px; text-transform: uppercase; }
+        h2 span { color: #ffd000; }
+        .sobre { text-align: left; max-width: 800px; margin: auto; color: #cccccc; font-size: 18px; width: 55%; display: inline-block; vertical-align: middle; }
+        .sobre-imagen { display: inline-block; width: 35%; vertical-align: middle; text-align: center; margin-top: 0; }
+        .sobre-imagen img { width: 280px; max-width: 90%; height: auto; display: block; margin: 0 auto; border-radius: 10px; }
+        .tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px; }
+        .tarjeta { background: #171717; border: 1px solid #2d2d2d; padding: 30px; border-radius: 10px; text-align: center; }
+        .tarjeta h3 { color: #ffd000; margin-bottom: 12px; }
+        .tarjeta p { color: #bbbbbb; }
+        .galeria { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; }
+        .foto { height: 250px; background: #202020; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #777; border: 1px solid #333; }
+        .youtube { text-align: center; }
+        .youtube p { color: #bbb; margin-bottom: 25px; }
+        .redes { text-align: center; }
+        .redes a { display: inline-block; margin: 8px; padding: 12px 20px; border: 1px solid #444; color: white; text-decoration: none; border-radius: 5px; }
+        .redes a:hover { border-color: #ffd000; color: #ffd000; }
+        footer { background: #050505; border-top: 1px solid #222; text-align: center; padding: 30px 20px; color: #777; }
+        img { max-width: 100%; height: auto; display: block; }
     </style>
 </head>
-
 <body>
-
     <header id="inicio">
         <div class="hero">
             <h1>Thomas Duncan <span>Orozco</span></h1>
             <p>Entrenador Personal · Culturismo · Composición Corporal</p>
-
             <a class="boton" href="#contacto">CONTACTAR</a>
             <a class="boton" href="#entrenamiento">VER ENTRENAMIENTO</a>
         </div>
     </header>
 
     <nav class="menu">
-        <button class="menu-boton">☰ MENÚ</button>
-
         <div class="menu-contenido">
             <a href="index.html">Inicio</a>
             <a href="sobre-mi.html">Sobre mí</a>
@@ -265,9 +61,6 @@ background-repeat: no-repeat;
         </div>
     </nav>
 
-    <footer>
-        <p>© 2026 Tu Nombre · Entrenador Personal y Culturismo</p>
-    </footer>
-
+    <footer><p>© 2026 Tu Nombre · Entrenador Personal y Culturismo</p></footer>
 </body>
 </html>
