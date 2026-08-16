@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Entrenamiento | Thomas Duncan Orozco</title>
+    <link rel="stylesheet" href="css/navigation.css">
 
     <style>
         * {
@@ -33,50 +34,6 @@
             color: #ccc;
         }
 
-        .menu {
-            position: relative;
-            text-align: center;
-            padding: 15px;
-            background: #151515;
-        }
-
-        .menu-boton {
-            background: #222;
-            color: white;
-            border: 1px solid #555;
-            padding: 10px 20px;
-            font-size: 16px;
-            cursor: pointer;
-            border-radius: 6px;
-        }
-
-        .menu-contenido {
-            display: none;
-            position: absolute;
-            top: 60px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #171717;
-            min-width: 220px;
-            border-radius: 8px;
-            z-index: 1000;
-        }
-
-        .menu-contenido a {
-            display: block;
-            color: white;
-            text-decoration: none;
-            padding: 12px 20px;
-        }
-
-        .menu-contenido a:hover {
-            background: #333;
-        }
-
-        .menu:hover .menu-contenido {
-            display: block;
-        }
-
         main {
             max-width: 1000px;
             margin: 60px auto;
@@ -90,7 +47,7 @@
         }
 
         h2 span {
-            color: #aaa;
+            color: #ffd000;
         }
 
         .intro {
@@ -118,6 +75,7 @@
 
         .tarjeta h3 {
             margin-top: 0;
+            color: #ffd000;
         }
 
         .tarjeta p {
@@ -135,14 +93,7 @@
 
 <body>
 
-<header>
-    <h1>Thomas Duncan Orozco</h1>
-    <p>Entrenador personal · Culturismo · Composición corporal</p>
-</header>
-
 <nav class="menu">
-    <button class="menu-boton">☰ MENÚ</button>
-
     <div class="menu-contenido">
         <a href="index.html">Inicio</a>
         <a href="sobre-mi.html">Sobre mí</a>
@@ -154,6 +105,11 @@
         <a href="login.html">🔐 Zona usuarios</a>
     </div>
 </nav>
+
+<header>
+    <h1>Thomas Duncan Orozco</h1>
+    <p>Entrenador personal · Culturismo · Composición corporal</p>
+</header>
 
 <main>
 
