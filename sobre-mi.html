@@ -35,14 +35,14 @@
         }
 
         main {
-            max-width: 1000px;
+            max-width: 1100px;
             margin: 60px auto;
             padding: 20px;
         }
 
         .sobre-contenido {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             justify-content: space-between;
             gap: 50px;
         }
@@ -54,16 +54,29 @@
         .texto h2 {
             font-size: 38px;
             margin-top: 0;
+            margin-bottom: 30px;
         }
 
         .texto h2 span {
-            color: #aaa;
+            color: #ffd000;
         }
 
-        .texto p {
+        .texto h3 {
+            color: #ffd000;
+            font-size: 24px;
+            margin-top: 30px;
+            margin-bottom: 10px;
+        }
+
+        .texto p,
+        .texto li {
             color: #ccc;
             font-size: 18px;
             line-height: 1.7;
+        }
+
+        .texto ul {
+            padding-left: 25px;
         }
 
         .foto {
@@ -77,19 +90,21 @@
         @media (max-width: 700px) {
             .sobre-contenido {
                 flex-direction: column;
-                text-align: center;
+                text-align: left;
             }
 
             .texto h2 {
                 font-size: 30px;
             }
 
-            .texto p {
+            .texto p,
+            .texto li {
                 font-size: 16px;
             }
 
             .foto {
                 width: 280px;
+                margin: 0 auto;
             }
         }
     </style>
@@ -103,8 +118,6 @@
 </header>
 
 <nav class="menu">
-    <button class="menu-boton">☰ MENÚ</button>
-
     <div class="menu-contenido">
         <a href="index.html">Inicio</a>
         <a href="sobre-mi.html">Sobre mí</a>
@@ -118,21 +131,44 @@
 </nav>
 
 <main>
-
     <div class="sobre-contenido">
 
         <div class="texto">
             <h2>Sobre <span>mí</span></h2>
 
             <p>
-                Bienvenido a mi página personal.
-                Soy entrenador personal especializado en culturismo
-                y entrenamiento físico.
+                ¡Hola! Soy entrenador y preparador físico apasionado por el rendimiento humano y la transformación corporal.
+                Mi vida gira en torno al movimiento: el deporte no es solo mi trabajo, sino mi filosofía diaria.
             </p>
 
             <p>
-                Aquí podrás conocer mi trabajo, mis entrenamientos,
-                mis proyectos, mis vídeos y mi evolución.
+                Especializado en <strong>Culturismo</strong> y <strong>Streetlifting</strong>, enfoco la preparación física
+                combinando lo mejor de dos mundos: la hipertrofia estructural y el desarrollo de la fuerza máxima relativa.
+            </p>
+
+            <h3>Formación y Acreditación</h3>
+
+            <ul>
+                <li><strong>Inscrito en el ROPEC:</strong> Profesional acreditado en el <em>Registre Oficial de Professionals de l'Esport de Catalunya</em>.</li>
+                <li><strong>Titulaciones:</strong> Certificado de Monitor de Sala, Entrenador Personal y Especialista en Culturismo.</li>
+            </ul>
+
+            <h3>Trayectoria Profesional</h3>
+
+            <p>
+                Mi experiencia en el sector se ha consolidado en algunos de los centros deportivos más exigentes de la ciudad.
+                Tras realizar mis prácticas en la red <strong>DiR</strong>, pasé a formar parte de su equipo técnico y,
+                posteriormente, continué mi carrera profesional en <strong>Club Metropolitan BCN</strong>.
+            </p>
+
+            <p>
+                Trabajar en instalaciones de primer nivel me ha permitido ayudar a decenas de personas a conseguir sus objetivos,
+                aplicando metodologías basadas en la evidencia científica, la técnica pulida y la progresión real.
+            </p>
+
+            <p>
+                Ya busques ganar masa muscular, aumentar tu fuerza en básicos o dar un salto cualitativo en tu rendimiento,
+                estoy aquí para guiarte en el proceso con una planificación totalmente adaptada a ti.
             </p>
         </div>
 
@@ -144,7 +180,6 @@
         </div>
 
     </div>
-
 </main>
 
 </body>
