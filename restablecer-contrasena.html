@@ -1,225 +1,89 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cambiar contraseña | Thomas Duncan Orozco">
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #0b0b0b;
-            color: white;
-        }
-
-        header {
-            text-align: center;
-            padding: 45px 20px;
-            background: #111;
-        }
-
-        header h1 {
-            margin: 0 0 10px;
-        }
-
-        header p {
-            color: #ccc;
-        }
-
-        main {
-            min-height: 65vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 40px 20px;
-        }
-
-        .caja {
-            width: 100%;
-            max-width: 420px;
-            background: #171717;
-            border: 1px solid #333;
-            border-radius: 12px;
-            padding: 35px;
-        }
-
-        h2 {
-            text-align: center;
-            margin-top: 0;
-        }
-
-        h2 span {
-            color: #aaa;
-        }
-
-        p {
-            color: #bbb;
-            line-height: 1.6;
-            text-align: center;
-        }
-
-        label {
-            display: block;
-            margin-top: 20px;
-            margin-bottom: 8px;
-        }
-
-        input {
-            width: 100%;
-            padding: 13px;
-            border-radius: 6px;
-            border: 1px solid #444;
-            background: #0d0d0d;
-            color: white;
-            font-size: 16px;
-        }
-
-        button {
-            width: 100%;
-            margin-top: 25px;
-            padding: 13px;
-            border: 1px solid #555;
-            border-radius: 6px;
-            background: #222;
-            color: white;
-            font-size: 16px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #333;
-        }
-
-        #mensaje {
-            margin-top: 20px;
-            text-align: center;
-        }
-
-        .volver {
-            display: block;
-            text-align: center;
-            margin-top: 25px;
-            color: #aaa;
-            text-decoration: none;
-        }
-    </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cambiar contraseña | Thomas Duncan Orozco</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#0b0b0b;color:white}header{text-align:center;padding:45px 20px;background:#111}header h1{margin:0 0 10px}header p{color:#ccc}main{min-height:65vh;display:flex;justify-content:center;align-items:center;padding:40px 20px}.caja{width:100%;max-width:460px;background:#171717;border:1px solid #333;border-radius:12px;padding:35px}h2{text-align:center;margin-top:0}h2 span{color:#ffd000}p{color:#bbb;line-height:1.6;text-align:center}label{display:block;margin:20px 0 8px}input{width:100%;padding:13px;border-radius:6px;border:1px solid #444;background:#0d0d0d;color:white;font-size:16px}button,.accion{display:block;width:100%;margin-top:22px;padding:13px;border:0;border-radius:6px;background:#ffd000;color:#111;text-align:center;text-decoration:none;font-size:16px;font-weight:bold;cursor:pointer}button:disabled{opacity:.55;cursor:wait}#mensaje{margin-top:20px;text-align:center;white-space:pre-line}.volver{display:block;text-align:center;margin-top:25px;color:#aaa;text-decoration:none}.oculto{display:none!important}
+</style>
 </head>
-
 <body>
-
-<header>
-    <h1>Thomas Duncan Orozco</h1>
-    <p>Entrenador personal · Culturismo · Composición corporal</p>
-</header>
-
-<main>
-
-    <div class="caja">
-
-        <h2>Cambiar <span>contraseña</span></h2>
-
-        <p>
-            Introduce tu nueva contraseña.
-        </p>
-
-        <form id="resetForm">
-
-            <label for="password">Nueva contraseña</label>
-
-            <input
-                type="password"
-                id="password"
-                placeholder="Nueva contraseña"
-                minlength="6"
-                required>
-
-            <label for="password2">Repite la contraseña</label>
-
-            <input
-                type="password"
-                id="password2"
-                placeholder="Repite la contraseña"
-                minlength="6"
-                required>
-
-            <button type="submit">
-                Cambiar contraseña
-            </button>
-
-        </form>
-
-        <div id="mensaje"></div>
-
-        <a class="volver" href="login.html">
-            ← Volver al acceso
-        </a>
-
-    </div>
-
-</main>
-
+<header><h1>Thomas Duncan Orozco</h1><p>Entrenador personal · Culturismo · Composición corporal</p></header>
+<main><div class="caja">
+<h2>Cambiar <span>contraseña</span></h2>
+<p id="estado">Comprobando el enlace de recuperación…</p>
+<form id="resetForm" class="oculto">
+<label for="password">Nueva contraseña</label><input type="password" id="password" autocomplete="new-password" placeholder="Nueva contraseña" minlength="6" required>
+<label for="password2">Repite la contraseña</label><input type="password" id="password2" autocomplete="new-password" placeholder="Repite la contraseña" minlength="6" required>
+<button id="guardar" type="submit">Cambiar contraseña</button>
+</form>
+<div id="mensaje" role="status" aria-live="polite"></div>
+<a id="reenviar" class="accion oculto" href="login.html">Solicitar un enlace nuevo</a>
+<a class="volver" href="login.html">← Volver al acceso</a>
+</div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-    const SUPABASE_URL = "https://ojvgnwntoypxurkptubv.supabase.co";
-
-    const SUPABASE_KEY = "sb_publishable_LIJzOkLtmoztuWbRQ2l7LA_lOPw8byp";
-
-    const supabaseClient = supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_KEY
-    );
-const params = new URLSearchParams(window.location.search);
-const code = params.get("code");
-
-async function prepararRecuperacion() {
-    if (code) {
-        const { error } = await supabaseClient.auth.exchangeCodeForSession(code);
-
-        if (error) {
-            document.getElementById("mensaje").textContent =
-                "El enlace de recuperación no es válido o ha caducado.";
-        }
-    }
+const supabaseClient=supabase.createClient(
+ "https://ojvgnwntoypxurkptubv.supabase.co",
+ "sb_publishable_LIJzOkLtmoztuWbRQ2l7LA_lOPw8byp",
+ {auth:{detectSessionInUrl:false,flowType:"pkce"}}
+);
+const estado=document.getElementById("estado");
+const formulario=document.getElementById("resetForm");
+const mensaje=document.getElementById("mensaje");
+const reenviar=document.getElementById("reenviar");
+function mostrarError(texto){
+ estado.textContent="No se pudo validar el enlace.";
+ mensaje.textContent=texto+"\nVuelve al acceso y solicita un enlace nuevo. Cada enlace solo se puede usar una vez.";
+ reenviar.classList.remove("oculto");
 }
-
-prepararRecuperacion();
-    const formulario = document.getElementById("resetForm");
-    const mensaje = document.getElementById("mensaje");
-
-    formulario.addEventListener("submit", async function(event) {
-
-        event.preventDefault();
-
-        const password = document.getElementById("password").value;
-        const password2 = document.getElementById("password2").value;
-
-        if (password !== password2) {
-            mensaje.textContent = "Las contraseñas no coinciden.";
-            return;
-        }
-
-        const { error } = await supabaseClient.auth.updateUser({
-            password: password
-        });
-
-        if (error) {
-            mensaje.textContent = "No se pudo cambiar la contraseña.";
-            return;
-        }
-
-        mensaje.textContent = "Contraseña cambiada correctamente.";
-
-        setTimeout(function() {
-            window.location.href = "login.html";
-        }, 2000);
-    });
+async function prepararRecuperacion(){
+ const url=new URL(window.location.href);
+ const code=url.searchParams.get("code");
+ const tokenHash=url.searchParams.get("token_hash");
+ const tipo=url.searchParams.get("type");
+ const fragment=new URLSearchParams(url.hash.replace(/^#/,""));
+ let error=null;
+ if(code){
+   const resultado=await supabaseClient.auth.exchangeCodeForSession(code);
+   error=resultado.error;
+ }else if(tokenHash && tipo==="recovery"){
+   const resultado=await supabaseClient.auth.verifyOtp({token_hash:tokenHash,type:"recovery"});
+   error=resultado.error;
+ }else if(fragment.get("access_token") && fragment.get("refresh_token")){
+   const resultado=await supabaseClient.auth.setSession({access_token:fragment.get("access_token"),refresh_token:fragment.get("refresh_token")});
+   error=resultado.error;
+ }else if(url.searchParams.has("error_description")){
+   mostrarError(url.searchParams.get("error_description"));
+   return;
+ }
+ if(error){mostrarError(error.message);return;}
+ const {data,error:sessionError}=await supabaseClient.auth.getSession();
+ if(sessionError || !data.session){
+   mostrarError("El enlace ha caducado o ya se utilizó.");
+   return;
+ }
+ if(code || tokenHash || fragment.get("access_token")){
+   window.history.replaceState({},document.title,url.pathname);
+ }
+ estado.textContent="El enlace es válido. Escribe tu nueva contraseña.";
+ formulario.classList.remove("oculto");
+}
+prepararRecuperacion().catch(()=>mostrarError("Ha ocurrido un error al validar el enlace."));
+formulario.addEventListener("submit",async event=>{
+ event.preventDefault();
+ const boton=document.getElementById("guardar");
+ const password=document.getElementById("password").value;
+ const password2=document.getElementById("password2").value;
+ if(password!==password2){mensaje.textContent="Las contraseñas no coinciden.";return;}
+ boton.disabled=true;mensaje.textContent="Actualizando la contraseña…";
+ const {error}=await supabaseClient.auth.updateUser({password});
+ boton.disabled=false;
+ if(error){mensaje.textContent="No se pudo cambiar la contraseña: "+error.message;return;}
+ formulario.classList.add("oculto");
+ estado.textContent="Contraseña cambiada correctamente.";
+ mensaje.textContent="Ya puedes iniciar sesión con tu nueva contraseña.";
+ setTimeout(()=>window.location.href="login.html",2500);
+});
 </script>
-
-</body>
-</html>
+</body></html>
