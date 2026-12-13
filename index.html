@@ -10,13 +10,14 @@
         * { box-sizing: border-box; margin: 0; padding: 0; }
         html { scroll-behavior: smooth; }
         body { font-family: Arial, sans-serif; background: #0b0b0b; color: #ffffff; line-height: 1.6; }
-        header { min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 40px 20px; background: linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.65)), url("IMG_20260804_183501.jpg"); background-size: cover; background-position: center; background-repeat: no-repeat; }
+        header { min-height: 62vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 40px 20px; background: linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.65)), url("IMG_20260804_183501.jpg"); background-size: cover; background-position: center; background-repeat: no-repeat; }
         .hero { max-width: 900px; }
         .hero h1 { font-size: clamp(45px, 8vw, 90px); text-transform: uppercase; letter-spacing: 3px; margin-bottom: 15px; }
         .hero h1 span { color: #ffffff; }
         .hero p { font-size: 22px; color: #cccccc; margin-bottom: 30px; }
-        .boton { display: inline-block; padding: 15px 28px; margin: 8px; background: #e31b23; color: white; text-decoration: none; font-weight: bold; border-radius: 5px; }
-        .boton:hover { background: #ff3038; }
+        .boton { display: inline-block; padding: 15px 28px; margin: 8px; background: #ffd000; color: #0b0b0b; text-decoration: none; font-weight: bold; border-radius: 5px; }
+        .boton:hover { background: #ffe05a; }
+        .acciones { min-height: 38vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 40px 20px; background: #0b0b0b; }
         section { max-width: 1100px; margin: auto; padding: 80px 20px; }
         h2 { font-size: 38px; text-align: center; margin-bottom: 45px; text-transform: uppercase; }
         h2 span { color: #ffd000; }
@@ -54,12 +55,16 @@
 
     <header id="inicio">
         <div class="hero">
-            <h1>Thomas Duncan <span>Orozco</span></h1>
             <p>Entrenador Personal · Culturismo · Composición Corporal</p>
+        </div>
+    </header>
+
+    <section class="acciones" aria-label="Acciones principales">
+        <div>
             <a class="boton" href="contacto.html">CONTACTAR</a>
             <a class="boton" href="entrenamiento.html">VER ENTRENAMIENTO</a>
         </div>
-    </header>
+    </section>
 
     <footer><p>© 2026 Tu Nombre · Entrenador Personal y Culturismo</p></footer>
 </body>
