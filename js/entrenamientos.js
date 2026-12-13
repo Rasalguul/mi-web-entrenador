@@ -12,7 +12,15 @@ const rutinas = {
   recomposicion: {
     nombre: "Recomposición Corporal",
     descansoPorDefecto: 90,
-    bloques: []
+    bloques: [{
+      nombre: "Rutina",
+      ejercicios: [
+        { id: "dominadas", nombre: "Dominadas", series: 5, repeticiones: { min: 10, max: 10 } },
+        { id: "flexiones", nombre: "Flexiones", series: 5, repeticiones: { min: 10, max: 10 } },
+        { id: "giros-rusos", nombre: "Giros rusos con mancuerna", series: 4, repeticiones: { min: 15, max: 15 }, porLado: true },
+        { id: "plancha", nombre: "Planks (plancha)", series: 4, duracionSegundos: 30 }
+      ]
+    }]
   }
 };
 
@@ -50,8 +58,12 @@ function cargarRutina(id) {
 
 function crearEjercicio(ejercicio) {
   const repeticiones = ejercicio.repeticiones?.min && ejercicio.repeticiones?.max
-    ? `${ejercicio.repeticiones.min}-${ejercicio.repeticiones.max}`
+    ? `${ejercicio.repeticiones.min === ejercicio.repeticiones.max ? ejercicio.repeticiones.min : `${ejercicio.repeticiones.min}-${ejercicio.repeticiones.max}`}`
     : "-";
+  const objetivo = ejercicio.duracionSegundos
+    ? `${ejercicio.duracionSegundos} segundos por serie`
+    : `${repeticiones} reps${ejercicio.porLado ? " por lado" : ""}`;
+  const unidadEntrada = ejercicio.duracionSegundos ? "Segundos" : "Reps";
 
   return `
     <article class="ejercicio" data-ejercicio="${ejercicio.id}">
@@ -62,13 +74,13 @@ function crearEjercicio(ejercicio) {
         </div>
         <button class="boton-sustituir" type="button" onclick="sustituirEjercicio('${ejercicio.id}')">↔ Sustituir</button>
       </div>
-      <div class="objetivo">${ejercicio.series} series · ${repeticiones} reps · ${ejercicio.descanso || rutinaActual.descansoPorDefecto}s descanso</div>
+      <div class="objetivo">${ejercicio.series} series · ${objetivo} · ${ejercicio.descanso || rutinaActual.descansoPorDefecto}s descanso</div>
       <div class="series">
         ${Array.from({length: ejercicio.series}, (_, indice) => `
           <div class="serie" data-serie="${indice + 1}">
             <strong>Serie ${indice + 1}</strong>
             <input type="number" min="0" placeholder="Peso (kg)" aria-label="Peso serie ${indice + 1}">
-            <input type="number" min="0" placeholder="Reps" aria-label="Repeticiones serie ${indice + 1}">
+            <input type="number" min="0" placeholder="${unidadEntrada}" aria-label="${unidadEntrada} de la serie ${indice + 1}">
             <button type="button" onclick="completarSerie(this, ${ejercicio.descanso || rutinaActual.descansoPorDefecto})">✓ Completar</button>
           </div>`).join("")}
       </div>
