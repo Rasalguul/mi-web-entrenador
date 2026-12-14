@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuestionarios | Thomas Duncan Orozco</title>
+<link rel="stylesheet" href="css/navigation.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding-top:60px;font-family:Arial,sans-serif;background:#0b0b0b;color:#fff}
+header{text-align:center;padding:42px 20px;background:#111}
+header h1{margin:0 0 10px}
+header h1 span,h2,h3{color:#ffd000}
+header p{color:#ccc;margin:0}
+main{max-width:980px;margin:36px auto;padding:20px}
+.intro{text-align:center;max-width:760px;margin:0 auto 24px;color:#ccc;line-height:1.7}
+.aviso{padding:16px 18px;border:1px solid #ffd000;border-radius:9px;background:#211d0b;color:#fff2b3;line-height:1.6;margin:22px 0}
+.pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:26px 0}
+.paso-indicador{border:1px solid #444;border-radius:8px;padding:12px;background:#151515;color:#aaa;text-align:center;font-weight:bold}
+.paso-indicador[aria-current="step"]{border-color:#ffd000;color:#ffd000;background:#201d0b}
+.panel{display:none;background:#111;border:1px solid #333;border-radius:12px;padding:24px}
+.panel.activo{display:block}
+.panel h2{margin-top:0;font-size:26px}
+.pregunta{background:#171717;border:1px solid #333;border-radius:9px;padding:18px;margin:16px 0}
+.pregunta label{display:block;font-weight:bold;line-height:1.55;margin-bottom:10px}
+.pregunta textarea{width:100%;min-height:88px;padding:12px;border:1px solid #4a4a4a;border-radius:7px;background:#0d0d0d;color:white;font:16px Arial;resize:vertical}
+.para-que{color:#ffd000;font-size:14px;line-height:1.55;margin:10px 0 0}
+.nota-salud{color:#ddd;background:#1b1b1b;border-left:3px solid #ffd000;padding:12px 14px;line-height:1.6;margin:16px 0}
+.controles{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+.controles button{padding:12px 18px;border:1px solid #ffd000;border-radius:7px;background:#ffd000;color:#111;font-weight:bold;font-size:15px;cursor:pointer}
+.controles button.secundario{background:transparent;color:#ffd000}
+.controles button:disabled{opacity:.55;cursor:not-allowed}
+.privacidad{margin-top:24px;text-align:center;color:#bbb;line-height:1.6}
+.privacidad a{color:#ffd000}
+@media(max-width:650px){header{padding:30px 16px}main{padding:16px}.pasos{gap:6px}.paso-indicador{padding:10px 5px;font-size:12px}.panel{padding:17px}.pregunta{padding:14px}.controles button{padding:11px 13px}}
+</style>
+</head>
+<body>
+<nav class="menu"><div class="menu-contenido"><a href="index.html">Inicio</a><a href="sobre-mi.html">Sobre mí</a><a href="entrenamiento.html">Entrenamiento</a><a href="cuestionarios.html">Cuestionarios</a><a href="libros.html">Libros</a><a href="youtube.html">YouTube</a><a href="proyectos.html">Proyectos</a><a href="contacto.html">Contacto</a><a href="login.html" data-session-action>🔐 Zona usuarios</a></div></nav>
+<header><h1>Cuestionario de admisión</h1><p>Entrenamiento profesional de culturismo</p></header>
+<main>
+<p class="intro">Un cuestionario para conocer tu experiencia, objetivos, entrenamiento, hábitos y disponibilidad antes de valorar si el acompañamiento encaja contigo.</p>
+<div class="aviso"><strong>Versión de muestra:</strong> las respuestas que escribas aquí no se envían ni se guardan. No introduzcas información personal o médica real. El envío se habilitará cuando esté preparada la información de privacidad y el consentimiento.</div>
+<div class="pasos" aria-label="Pasos del cuestionario">
+<div class="paso-indicador" data-indicador="0" aria-current="step">1. Perfil y competición</div>
+<div class="paso-indicador" data-indicador="1">2. Entrenamiento y hábitos</div>
+<div class="paso-indicador" data-indicador="2">3. Salud y compromiso</div>
+</div>
+
+<section class="panel activo" data-panel="0" aria-labelledby="paso1">
+<h2 id="paso1">1. Perfil y competición</h2>
+<div class="pregunta"><label for="q1">1. Experiencia competitiva y categoría objetivo<br><em>¿En qué federaciones has competido antes, cuál es tu mejor puesto y a qué categoría apuntas exactamente (Men's Physique, Classic Physique, Bodybuilding, Bikini, Wellness, Figure)?</em></label><textarea id="q1"></textarea><p class="para-que"><strong>Para qué sirve:</strong> Define los estándares estéticos, límites de peso/altura y el margen real de mejora frente a la competencia.</p></div>
+<div class="pregunta"><label for="q2">2. Fase actual y calendario de competición<br><em>¿En qué fase te encuentras hoy (volumen/off-season, definición/prep, post-competición o recuperación) y qué fecha exacta tiene tu próxima tarima?</em></label><textarea id="q2"></textarea><p class="para-que"><strong>Para qué sirve:</strong> Determina la urgencia del plan, el ritmo de cambios corporales y la distribución de macrociclos.</p></div>
+<div class="pregunta"><label for="q3">3. Historial de composición corporal y respuesta metabólica<br><em>¿Cuál es tu peso y porcentaje graso actual, tu peso máximo en volumen y tu peso más bajo en definición, y cómo suele responder tu cuerpo a los cambios calóricos o de cardio?</em></label><textarea id="q3"></textarea><p class="para-que"><strong>Para qué sirve:</strong> Permite estimar la tasa metabólica, la tolerancia a los carbohidratos y el riesgo de fatiga o estancamiento.</p></div>
+<div class="controles"><span></span><button type="button" data-siguiente>Continuar</button></div>
+</section>
+
+<section class="panel" data-panel="1" aria-labelledby="paso2">
+<h2 id="paso2">2. Entrenamiento y hábitos</h2>
+<div class="pregunta"><label for="q4">4. Estructura actual de entrenamiento y recuperación<br><em>¿Cuántos días a la semana entrenas con pesas, qué frecuencia o división sigues, cuánto cardio haces y cómo evalúas tu calidad de sueño y nivel de estrés diario?</em></label><textarea id="q4"></textarea><p class="para-que"><strong>Para qué sirve:</strong> Detecta exceso de volumen, falta de recuperación o desajustes entre el estímulo en el gimnasio y la vida cotidiana.</p></div>
+<div class="pregunta"><label for="q5">5. Puntos fuertes, grupos rezagados y lesiones<br><em>¿Qué grupos musculares responden mejor en tu físico, cuáles son tu prioridad para equilibrar la simetría y tienes molestias articulares, limitaciones o lesiones previas?</em></label><textarea id="q5"></textarea><p class="para-que"><strong>Para qué sirve:</strong> Orienta la selección de ejercicios, el orden de prioridad y las adaptaciones técnicas seguras.</p></div>
+<div class="pregunta"><label for="q6">6. Hábitos alimentarios actuales y adherencia<br><em>¿Cuántas comidas haces al día, qué alimentos toleras mejor o peor y qué tan fácil te resulta seguir un plan estricto durante semanas?</em></label><textarea id="q6"></textarea><p class="para-que"><strong>Para qué sirve:</strong> Ajusta la densidad calórica, la digestibilidad y el realismo del plan nutricional a largo plazo.</p></div>
+<div class="controles"><button type="button" class="secundario" data-anterior>Anterior</button><button type="button" data-siguiente>Continuar</button></div>
+</section>
+
+<section class="panel" data-panel="2" aria-labelledby="paso3">
+<h2 id="paso3">3. Salud, recursos y compromiso</h2>
+<div class="nota-salud"><strong>Información sensible:</strong> las preguntas sobre lesiones, analíticas y protocolos pueden revelar datos de salud. Esta muestra no transmite ni almacena lo que escribas. Cuando el envío esté disponible, se explicará quién recibirá la información y se solicitará un consentimiento explícito separado.</div>
+<div class="pregunta"><label for="q7">7. Analíticas recientes y salud general<br><em>¿Te has realizado análisis de sangre recientes (perfil lipídico, hepático, renal, tiroideo, hormonal y glucémico) y cuentas con seguimiento médico?</em></label><textarea id="q7"></textarea><p class="para-que"><strong>Para qué sirve:</strong> Prioriza la seguridad del atleta y ayuda a entender factores internos que afectan al rendimiento y la composición corporal.</p></div>
+<div class="pregunta"><label for="q8">8. Uso de suplementación y fármacos / protocolos<br><em>¿Qué suplementos deportivos utilizas actualmente y estás siguiendo o has seguido algún protocolo farmacológico o de soporte hormonal?</em></label><textarea id="q8"></textarea><p class="para-que"><strong>Para qué sirve:</strong> Evita superposiciones, valora el impacto en la retención hídrica, presión arterial o recuperación y marca los límites del servicio.</p></div>
+<div class="pregunta"><label for="q9">9. Disponibilidad logística y recursos del entorno<br><em>¿Entrenas en un gimnasio completo o en casa/instalaciones limitadas, cuentas con balanza de cocina, cómo organizas tus horarios y qué presupuesto mensual destinas a comida, suplementos y preparación?</em></label><textarea id="q9"></textarea><p class="para-que"><strong>Para qué sirve:</strong> Alinea el programa con el material disponible y la viabilidad económica del proceso.</p></div>
+<div class="pregunta"><label for="q10">10. Expectativas, compromiso y estilo de comunicación<br><em>¿Qué esperas lograr en los próximos 6 a 12 meses, cómo reaccionas ante ajustes duros en la dieta o el entrenamiento y qué frecuencia de check-ins prefieres?</em></label><textarea id="q10"></textarea><p class="para-que"><strong>Para qué sirve:</strong> Aclara expectativas realistas en culturismo competitivo y establece una relación de trabajo clara y constante.</p></div>
+<div class="controles"><button type="button" class="secundario" data-anterior>Anterior</button><button type="button" disabled>Envío no disponible todavía</button></div>
+</section>
+<p class="privacidad">Consulta la <a href="contacto.html#privacidad">política de privacidad y cookies</a>. Esta página es solo una muestra y no acepta candidaturas todavía.</p>
+</main>
+<script>
+(function(){
+ const panels=[...document.querySelectorAll("[data-panel]")];
+ const markers=[...document.querySelectorAll("[data-indicador]")];
+ let current=0;
+ function show(index){
+  current=Math.max(0,Math.min(index,panels.length-1));
+  panels.forEach((panel,i)=>{panel.classList.toggle("activo",i===current);panel.setAttribute("aria-hidden",i===current?"false":"true");});
+  markers.forEach((marker,i)=>{if(i===current)marker.setAttribute("aria-current","step");else marker.removeAttribute("aria-current");});
+  document.getElementById("paso"+(current+1)).scrollIntoView({behavior:"smooth",block:"start"});
+ }
+ document.querySelectorAll("[data-siguiente]").forEach(button=>button.addEventListener("click",()=>show(current+1)));
+ document.querySelectorAll("[data-anterior]").forEach(button=>button.addEventListener("click",()=>show(current-1)));
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase-client.js"></script><script src="js/session-nav.js"></script>
+</body>
+</html>
