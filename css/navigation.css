@@ -66,3 +66,16 @@
         box-shadow: -10px 0 12px #111;
     }
 }
+
+
+/* Indicador de que el usuario tiene una sesión abierta */
+.indicador-sesion {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: #32d674;
+    box-shadow: 0 0 0 2px rgba(50, 214, 116, 0.2);
+    vertical-align: middle;
+}
