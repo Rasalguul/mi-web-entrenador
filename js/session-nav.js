@@ -3,14 +3,23 @@
   if (!cliente) return;
 
   const enlaces = document.querySelectorAll("[data-session-action]");
-  if (!enlaces.length) return;
+  const botonLogin = document.querySelector("[data-logout-button]");
+  const panelSesion = document.querySelector("[data-session-panel]");
+  const formularioLogin = document.getElementById("loginForm");
+  const enlaceRecuperacion = document.querySelector(".recuperar");
+  const textoLogin = document.querySelector(".login > p");
 
   function mostrarCerrarSesion() {
     enlaces.forEach(enlace => {
-      enlace.textContent = "Cerrar sesión";
+      enlace.innerHTML = '<span class="indicador-sesion" aria-hidden="true"></span><span>Cerrar sesión</span>';
       enlace.href = "#cerrar-sesion";
-      enlace.setAttribute("aria-label", "Cerrar sesión");
+      enlace.setAttribute("aria-label", "Sesión activa. Cerrar sesión");
     });
+    if (botonLogin) botonLogin.hidden = false;
+    if (panelSesion) panelSesion.hidden = false;
+    if (formularioLogin) formularioLogin.hidden = true;
+    if (enlaceRecuperacion) enlaceRecuperacion.hidden = true;
+    if (textoLogin) textoLogin.textContent = "Has iniciado sesión en este navegador.";
   }
 
   function mostrarAcceso() {
@@ -19,10 +28,29 @@
       enlace.href = "login.html";
       enlace.setAttribute("aria-label", "Zona de usuarios");
     });
+    if (botonLogin) botonLogin.hidden = true;
+    if (panelSesion) panelSesion.hidden = true;
+    if (formularioLogin) formularioLogin.hidden = false;
+    if (enlaceRecuperacion) enlaceRecuperacion.hidden = false;
+    if (textoLogin) textoLogin.textContent = "Accede a tu espacio personal para consultar tus rutinas, vídeos y contenido.";
+  }
+
+  async function cerrarSesion(control) {
+    control.disabled = true;
+    if (control.matches("[data-session-action]")) control.textContent = "Cerrando sesión…";
+    const { error } = await cliente.auth.signOut({ scope: "local" });
+    if (error) {
+      control.disabled = false;
+      if (control.matches("[data-session-action]")) control.innerHTML = '<span class="indicador-sesion" aria-hidden="true"></span><span>Cerrar sesión</span>';
+      alert("No se pudo cerrar la sesión: " + error.message);
+      return;
+    }
+    window.location.href = "login.html?cerrada=1";
   }
 
   cliente.auth.getUser().then(({ data, error }) => {
     if (!error && data.user) mostrarCerrarSesion();
+    else mostrarAcceso();
   });
 
   cliente.auth.onAuthStateChange((evento, sesion) => {
@@ -30,18 +58,10 @@
     else mostrarCerrarSesion();
   });
 
-  enlaces.forEach(enlace => enlace.addEventListener("click", async evento => {
+  enlaces.forEach(enlace => enlace.addEventListener("click", evento => {
     if (enlace.getAttribute("href") !== "#cerrar-sesion") return;
     evento.preventDefault();
-    enlace.textContent = "Cerrando sesión…";
-    enlace.setAttribute("aria-disabled", "true");
-    const { error } = await cliente.auth.signOut({ scope: "local" });
-    if (error) {
-      enlace.textContent = "Cerrar sesión";
-      enlace.removeAttribute("aria-disabled");
-      alert("No se pudo cerrar la sesión: " + error.message);
-      return;
-    }
-    window.location.href = "login.html?cerrada=1";
+    cerrarSesion(enlace);
   }));
+  if (botonLogin) botonLogin.addEventListener("click", () => cerrarSesion(botonLogin));
 })();
