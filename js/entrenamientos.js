@@ -26,6 +26,7 @@ let rutinaActual = null;
 let temporizador = null;
 let segundosRestantes = 0;
 let sesionHipertrofia = null;
+let contextoAudio = null;
 const selector = document.querySelectorAll("[data-rutina]");
 const nombreRutina = document.getElementById("nombre-rutina");
 const contenidoRutina = document.getElementById("contenido-rutina");
@@ -45,19 +46,19 @@ async function cargarCalendarioHipertrofia() {
   const { data: userData } = await cliente.auth.getUser();
   if (!userData?.user) { mostrarAccesoHipertrofia(); return; }
   const { data, error } = await cliente.from("hipertrofia_programa")
-    .select("calendario, ejercicios").eq("id", 1).maybeSingle();
+    .select("calendario, ejercicios").eq("owner_id", userData.user.id).maybeSingle();
   if (error || !data) {
     contenidoRutina.innerHTML = '<div class="estado-vacio"><h3>Sin acceso</h3><p>Esta rutina está disponible únicamente para la cuenta autorizada.</p></div>';
     return;
   }
   window.planHipertrofia = data;
   const opciones = data.calendario.map((dia, indice) => {
-    const numero = Number(dia.fecha.slice(-2));
+    const fecha = new Date(dia.fecha + "T12:00:00");
     const detalle = dia.sesion === "Descanso" ? "Descanso" :
-      dia.sesion + " · Rutina " + dia.rutina + " · Tipo " + dia.tipo + " (" + dia.reps + " reps)";
-    return '<option value="' + indice + '">' + escaparHTML(dia.dia + " " + numero + " de enero · " + detalle) + "</option>";
+      [dia.sesion, dia.rutina, dia.tipo, dia.reps ? dia.reps + " reps" : null].filter(Boolean).join(" · ");
+    return '<option value="' + indice + '">' + escaparHTML(fecha.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" }) + " · " + detalle) + "</option>";
   }).join("");
-  contenidoRutina.innerHTML = '<label class="selector-dia">Sesión de enero de 2027<select id="fecha-hipertrofia">' + opciones + '</select></label><div id="detalle-hipertrofia"></div>';
+  contenidoRutina.innerHTML = '<label class="selector-dia">Sesiones del calendario<select id="fecha-hipertrofia">' + opciones + '</select></label><div id="detalle-hipertrofia"></div>';
   const select = document.getElementById("fecha-hipertrofia");
   select.addEventListener("change", () => mostrarSesionHipertrofia(Number(select.value)));
   mostrarSesionHipertrofia(0);
@@ -82,14 +83,21 @@ function mostrarSesionHipertrofia(indice) {
       ' reps</p></div><div class="estado-vacio"><div class="estado-icono">🏋️</div><h3>Faltan ejercicios</h3><p>El Excel marca ABS, pero no incluye ejercicios abdominales.</p></div>';
     return;
   }
-  const clave = dia.tipo === "C" ? "kgC" : "kgD";
   const ejercicios = plan.ejercicios
-    .filter(e => e.grupo === dia.sesion && (e.rutina === dia.rutina || e.rutina === "A y B"))
-    .map(e => ({
-      id: "hipertrofia-" + indice + "-" + slug(e.nombre),
-      nombre: e.nombre, series: 3, repeticiones: { min: dia.reps, max: dia.reps },
-      pesoObjetivo: e[clave], nota: e.nota
-    }));
+    .filter(e => e.grupo === dia.sesion && (!e.rutina || e.rutina === dia.rutina || e.rutina === "A y B"))
+    .map(e => {
+      const repObjetivo = e.reps ?? dia.reps;
+      const rango = typeof repObjetivo === "string" ? repObjetivo.match(/^(\d+)\s*[-–]\s*(\d+)$/) : null;
+      const repsMin = rango ? Number(rango[1]) : Number(repObjetivo);
+      const repsMax = rango ? Number(rango[2]) : repsMin;
+      const clavePeso = dia.tipo === "C" ? "kgC" : "kgD";
+      return {
+        id: "hipertrofia-" + indice + "-" + slug(e.nombre),
+        nombre: e.nombre, series: e.series ?? 3,
+        repeticiones: Number.isFinite(repsMin) && repsMin > 0 ? { min: repsMin, max: repsMax } : null,
+        pesoObjetivo: e[clavePeso], nota: e.nota
+      };
+    });
   rutinaActual.bloques = [{ nombre: dia.sesion, ejercicios }];
   detalle.innerHTML = '<div class="rutina-cabecera"><span class="etiqueta">SESIÓN DEL DÍA · ' +
     escaparHTML(dia.fecha) + '</span><h3>' + escaparHTML(dia.dia + " · " + dia.sesion) +
@@ -174,6 +182,7 @@ async function cargarRegistros(fecha, rutinaId) {
 }
 
 async function completarSerie(boton, descanso) {
+  prepararAudio();
   const row = boton.closest(".serie");
   const card = boton.closest(".ejercicio");
   const inputs = row.querySelectorAll("input");
@@ -208,11 +217,34 @@ function iniciarTemporizador(segundos) {
   temporizador = setInterval(() => {
     segundosRestantes -= 1;
     actualizarTimer();
+    if (segundosRestantes === 2) emitirPitido();
     if (segundosRestantes <= 0) { clearInterval(temporizador); timerPanel.classList.add("terminado"); }
   }, 1000);
 }
 function actualizarTimer() {
   timer.textContent = String(Math.floor(segundosRestantes / 60)).padStart(2, "0") + ":" + String(segundosRestantes % 60).padStart(2, "0");
+}
+function prepararAudio() {
+  if (contextoAudio || !(window.AudioContext || window.webkitAudioContext)) return;
+  try {
+    contextoAudio = new (window.AudioContext || window.webkitAudioContext)();
+    contextoAudio.resume();
+  } catch (_) { contextoAudio = null; }
+}
+function emitirPitido() {
+  if (!contextoAudio) return;
+  try {
+    const oscilador = contextoAudio.createOscillator();
+    const volumen = contextoAudio.createGain();
+    oscilador.type = "sine";
+    oscilador.frequency.value = 880;
+    volumen.gain.setValueAtTime(0.18, contextoAudio.currentTime);
+    volumen.gain.exponentialRampToValueAtTime(0.001, contextoAudio.currentTime + 0.18);
+    oscilador.connect(volumen);
+    volumen.connect(contextoAudio.destination);
+    oscilador.start();
+    oscilador.stop(contextoAudio.currentTime + 0.18);
+  } catch (_) {}
 }
 selector.forEach(b => b.addEventListener("click", () => cargarRutina(b.dataset.rutina)));
 const parametros = new URLSearchParams(location.search);
