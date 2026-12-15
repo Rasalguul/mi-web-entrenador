@@ -99,10 +99,10 @@ function mostrarSesionHipertrofia(indice) {
       };
     });
   rutinaActual.bloques = [{ nombre: dia.sesion, ejercicios }];
+  const metaSesion = [dia.rutina ? "Rutina " + dia.rutina : null, dia.tipo ? "Tipo " + dia.tipo : null, dia.reps ? dia.reps + " reps" : null].filter(Boolean).join(" · ");
   detalle.innerHTML = '<div class="rutina-cabecera"><span class="etiqueta">SESIÓN DEL DÍA · ' +
     escaparHTML(dia.fecha) + '</span><h3>' + escaparHTML(dia.dia + " · " + dia.sesion) +
-    '</h3><p class="objetivo">Rutina ' + escaparHTML(dia.rutina) + ' · Tipo ' +
-    escaparHTML(dia.tipo) + ' · ' + escaparHTML(dia.reps) + ' reps</p></div>' +
+    '</h3>' + (metaSesion ? '<p class="objetivo">' + escaparHTML(metaSesion) + '</p>' : '') + '</div>' +
     ejercicios.map(crearEjercicio).join("");
   cargarRegistros(dia.fecha, "hipertrofia");
 }
