@@ -52,16 +52,21 @@ async function cargarCalendarioHipertrofia() {
     return;
   }
   window.planHipertrofia = data;
+  const fechaHoy = fechaLocal();
+  const indiceHoy = data.calendario.findIndex(dia => dia.fecha === fechaHoy);
+  const primerDiaFuturo = data.calendario.findIndex(dia => dia.fecha > fechaHoy);
+  const indiceInicial = indiceHoy >= 0 ? indiceHoy : (primerDiaFuturo >= 0 ? primerDiaFuturo : 0);
   const opciones = data.calendario.map((dia, indice) => {
     const fecha = new Date(dia.fecha + "T12:00:00");
     const detalle = dia.sesion === "Descanso" ? "Descanso" :
       [dia.sesion, dia.rutina, dia.tipo, dia.reps ? dia.reps + " reps" : null].filter(Boolean).join(" · ");
-    return '<option value="' + indice + '">' + escaparHTML(fecha.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" }) + " · " + detalle) + "</option>";
+    const seleccionado = indice === indiceInicial ? " selected" : "";
+    return '<option value="' + indice + '"' + seleccionado + '>' + escaparHTML(fecha.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" }) + " · " + detalle) + "</option>";
   }).join("");
   contenidoRutina.innerHTML = '<label class="selector-dia">Sesiones del calendario<select id="fecha-hipertrofia">' + opciones + '</select></label><div id="detalle-hipertrofia"></div>';
   const select = document.getElementById("fecha-hipertrofia");
   select.addEventListener("change", () => mostrarSesionHipertrofia(Number(select.value)));
-  mostrarSesionHipertrofia(0);
+  mostrarSesionHipertrofia(indiceInicial);
 }
 
 function mostrarSesionHipertrofia(indice) {
