@@ -95,7 +95,8 @@ function mostrarSesionHipertrofia(indice) {
         id: "hipertrofia-" + indice + "-" + slug(e.nombre),
         nombre: e.nombre, series: e.series ?? 3,
         repeticiones: Number.isFinite(repsMin) && repsMin > 0 ? { min: repsMin, max: repsMax } : null,
-        pesoObjetivo: e[clavePeso], nota: e.nota
+        ...(Object.prototype.hasOwnProperty.call(e, clavePeso) ? { pesoObjetivo: e[clavePeso] } : {}),
+        nota: e.nota
       };
     });
   rutinaActual.bloques = [{ nombre: dia.sesion, ejercicios }];
@@ -228,7 +229,7 @@ function prepararAudio() {
   if (contextoAudio || !(window.AudioContext || window.webkitAudioContext)) return;
   try {
     contextoAudio = new (window.AudioContext || window.webkitAudioContext)();
-    contextoAudio.resume();
+    contextoAudio.resume().catch(() => {});
   } catch (_) { contextoAudio = null; }
 }
 function emitirPitido() {
