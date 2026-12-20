@@ -227,11 +227,6 @@ async function completarSerie(boton, descanso) {
     alert("Inicia sesión para guardar tus pesos y repeticiones.");
     return;
   }
-  if (!esCorreccion && !relojSesionActivo?.iniciado()) {
-    alert("Pulsa Empezar rutina para iniciar el cronómetro antes de guardar series.");
-    relojSesionActivo?.mostrar();
-    return;
-  }
   const actual = contextoRegistro(card);
   const duracion = actual.duration_seconds ? Number(inputs[1].value) || actual.duration_seconds : null;
   const registro = {
@@ -246,6 +241,7 @@ async function completarSerie(boton, descanso) {
   });
   if (error) { alert("No se pudo guardar la serie. Inténtalo de nuevo."); return; }
   marcarSerieGuardada(row);
+  if (!esCorreccion) relojSesionActivo?.actualizar();
   if (!esCorreccion && descanso > 0) iniciarTemporizador(descanso);
 }
 
@@ -298,14 +294,14 @@ function prepararRelojSesion(contenedor) {
   const panel = document.createElement("section");
   panel.className = "reloj-sesion";
   panel.innerHTML = '<div><span class="etiqueta">TIEMPO DE RUTINA</span><div class="tiempo-sesion" aria-live="off">00:00:00</div></div>' +
-    '<div><button type="button" class="empezar-sesion" hidden>Empezar rutina</button><p class="estado-reloj" role="status">Cargando cronómetro…</p></div>';
+    '<p class="estado-reloj" role="status">Cargando cronómetro…</p>';
   contenedor.insertBefore(panel, contenedor.firstChild);
   const tiempo = panel.querySelector(".tiempo-sesion");
-  const boton = panel.querySelector("button");
   const estado = panel.querySelector(".estado-reloj");
   let registro = null;
   let intervalo = null;
-  let cargado = false;
+  let usuarioId = null;
+  let peticion = 0;
   function pintarTiempo() {
     const segundos = registro?.finished_at ? registro.duration_seconds :
       (registro ? Math.floor((Date.now() - Date.parse(registro.started_at)) / 1000) : 0);
@@ -314,21 +310,47 @@ function prepararRelojSesion(contenedor) {
   function pintar() {
     clearInterval(intervalo);
     pintarTiempo();
-    boton.hidden = !!registro;
     estado.textContent = registro?.finished_at ? "Tiempo guardado en Libros." :
-      (registro ? "Cronómetro en marcha." : "Pulsa Empezar rutina cuando comiences.");
+      (registro ? "Cronómetro en marcha." : "Se activará al guardar la primera serie.");
     if (registro && !registro.finished_at) intervalo = setInterval(pintarTiempo, 1000);
   }
   const control = {
     fecha: clave.fecha,
-    iniciado: () => !!registro,
-    mostrar: () => panel.scrollIntoView({ behavior: "smooth", block: "start" }),
-    limpiar: () => clearInterval(intervalo),
+    limpiar: () => { ++peticion; clearInterval(intervalo); },
     duracion: () => registro?.duration_seconds || 0,
+    actualizar: async () => {
+      const numero = ++peticion;
+      try {
+        if (!usuarioId) {
+          const { data: auth } = await cliente.auth.getUser();
+          if (numero !== peticion || relojSesionActivo !== control) return;
+          if (!auth?.user) {
+            estado.textContent = "Inicia sesión para guardar el tiempo de tu rutina.";
+            if (!panel.querySelector("a")) {
+              const enlace = document.createElement("a");
+              enlace.href = clave.rutina === "hipertrofia" ? "login.html?next=entrenamiento-hipertrofia" : "login.html";
+              enlace.textContent = "Iniciar sesión";
+              panel.append(enlace);
+            }
+            return;
+          }
+          usuarioId = auth.user.id;
+        }
+        const { data, error } = await cliente.from("entrenamiento_sesiones").select("*")
+          .eq("user_id", usuarioId).eq("workout_date", clave.fecha).eq("routine_id", clave.rutina).maybeSingle();
+        if (numero !== peticion || relojSesionActivo !== control) return;
+        if (error) { estado.textContent = "No se pudo consultar el cronómetro."; return; }
+        registro = data;
+        pintar();
+      } catch (_) {
+        if (numero === peticion) estado.textContent = "No se pudo consultar el cronómetro.";
+      }
+    },
     finalizar: async () => {
-      if (!cargado || !registro) {
-        estado.textContent = cargado ? "Empieza la rutina antes de finalizar." : "No se pudo cargar el cronómetro. Recarga la página.";
-        control.mostrar();
+      if (!registro) await control.actualizar();
+      if (!registro) {
+        estado.textContent = "Guarda la primera serie antes de finalizar.";
+        panel.scrollIntoView({ behavior: "smooth", block: "start" });
         return false;
       }
       if (registro.finished_at) return true;
@@ -342,36 +364,7 @@ function prepararRelojSesion(contenedor) {
     }
   };
   relojSesionActivo = control;
-  boton.addEventListener("click", async () => {
-    boton.disabled = true;
-    const { data, error } = await cliente.rpc("iniciar_sesion_entrenamiento", {
-      p_fecha: clave.fecha, p_rutina: clave.rutina, p_nombre: clave.nombre
-    }).single();
-    boton.disabled = false;
-    if (relojSesionActivo !== control) return;
-    if (error || !data) { estado.textContent = "No se pudo iniciar el cronómetro."; return; }
-    registro = data;
-    pintar();
-  });
-  (async () => {
-    const { data: auth } = await cliente.auth.getUser();
-    if (relojSesionActivo !== control) return;
-    if (!auth?.user) {
-      estado.textContent = "Inicia sesión para guardar el tiempo de tu rutina.";
-      const enlace = document.createElement("a");
-      enlace.href = clave.rutina === "hipertrofia" ? "login.html?next=entrenamiento-hipertrofia" : "login.html";
-      enlace.textContent = "Iniciar sesión";
-      panel.append(enlace);
-      return;
-    }
-    const { data, error } = await cliente.from("entrenamiento_sesiones").select("*")
-      .eq("user_id", auth.user.id).eq("workout_date", clave.fecha).eq("routine_id", clave.rutina).maybeSingle();
-    if (relojSesionActivo !== control) return;
-    if (error) { estado.textContent = "No se pudo consultar el cronómetro."; return; }
-    registro = data;
-    cargado = true;
-    pintar();
-  })();
+  control.actualizar();
   return control;
 }
 
