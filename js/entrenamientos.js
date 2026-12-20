@@ -110,6 +110,7 @@ function mostrarSesionHipertrofia(indice) {
     escaparHTML(dia.fecha) + '</span><h3>' + escaparHTML(dia.dia + " · " + dia.sesion) +
     '</h3>' + (metaSesion ? '<p class="objetivo">' + escaparHTML(metaSesion) + '</p>' : '') + '</div>' +
     ejercicios.map(crearEjercicio).join("");
+  activarNavegacionEjercicios(detalle);
   cargarRegistros(dia.fecha, "hipertrofia");
 }
 
@@ -130,6 +131,7 @@ function cargarRutina(id) {
   }
   contenidoRutina.innerHTML = rutinaActual.bloques.map(b => '<section class="bloque"><h3>' +
     escaparHTML(b.nombre) + '</h3>' + b.ejercicios.map(crearEjercicio).join("") + '</section>').join("");
+  activarNavegacionEjercicios(contenidoRutina);
   cargarRegistros(fechaLocal(), id);
 }
 
@@ -251,6 +253,55 @@ function emitirPitido() {
     oscilador.start();
     oscilador.stop(contextoAudio.currentTime + 0.18);
   } catch (_) {}
+}
+function activarNavegacionEjercicios(contenedor) {
+  const tarjetas = Array.from(contenedor.querySelectorAll(".ejercicio"));
+  if (!tarjetas.length) return;
+  let actual = 0;
+  const controles = document.createElement("nav");
+  controles.className = "navegacion-ejercicios";
+  controles.setAttribute("aria-label", "Navegación de ejercicios");
+  controles.innerHTML = '<div class="progreso-ejercicios" aria-live="polite"></div>' +
+    '<div class="acciones-ejercicios"><button type="button" class="anterior-ejercicio">← Anterior</button>' +
+    '<button type="button" class="siguiente-ejercicio">Siguiente ejercicio →</button>' +
+    '<button type="button" class="finalizar-rutina">Finalizar rutina</button></div>';
+  contenedor.appendChild(controles);
+  const progreso = controles.querySelector(".progreso-ejercicios");
+  const anterior = controles.querySelector(".anterior-ejercicio");
+  const siguiente = controles.querySelector(".siguiente-ejercicio");
+  const finalizar = controles.querySelector(".finalizar-rutina");
+  function mostrar(indice, desplazar = false) {
+    actual = Math.max(0, Math.min(indice, tarjetas.length - 1));
+    tarjetas.forEach((tarjeta, i) => { tarjeta.hidden = i !== actual; });
+    progreso.textContent = "Ejercicio " + (actual + 1) + " de " + tarjetas.length;
+    anterior.disabled = actual === 0;
+    siguiente.disabled = actual === tarjetas.length - 1;
+    if (desplazar) tarjetas[actual].scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  anterior.addEventListener("click", () => mostrar(actual - 1, true));
+  siguiente.addEventListener("click", () => mostrar(actual + 1, true));
+  finalizar.addEventListener("click", () => {
+    const total = tarjetas.reduce((n, t) => n + t.querySelectorAll(".serie").length, 0);
+    const guardadas = tarjetas.reduce((n, t) => n + t.querySelectorAll(".serie.completada").length, 0);
+    if (guardadas < total && !confirm("Quedan series sin guardar. ¿Quieres finalizar igualmente?")) return;
+    clearInterval(temporizador);
+    timerPanel.classList.remove("visible", "terminado");
+    tarjetas.forEach(t => { t.hidden = true; });
+    controles.hidden = true;
+    const resumen = document.createElement("section");
+    resumen.className = "resumen-rutina";
+    resumen.innerHTML = '<span class="etiqueta">SESIÓN FINALIZADA</span><h3>Rutina finalizada</h3>' +
+      '<p>Series guardadas: ' + guardadas + ' de ' + total + '.</p>' +
+      '<button type="button" class="boton-sustituir">Volver a la rutina</button>';
+    contenedor.appendChild(resumen);
+    resumen.querySelector("button").addEventListener("click", () => {
+      resumen.remove();
+      controles.hidden = false;
+      mostrar(actual, true);
+    });
+    resumen.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  mostrar(0);
 }
 selector.forEach(b => b.addEventListener("click", () => cargarRutina(b.dataset.rutina)));
 const parametros = new URLSearchParams(location.search);
