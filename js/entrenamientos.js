@@ -171,7 +171,7 @@ function contextoRegistro(card) {
   const dia = sesionHipertrofia;
   const exerciseId = card.dataset.ejercicio;
   return {
-    workout_date: dia?.fecha || fechaLocal(),
+    workout_date: dia?.fecha || relojSesionActivo?.fecha || fechaLocal(),
     routine_id: dia ? "hipertrofia" : (rutinaActual === rutinas.recomposicion ? "recomposicion" : "fuerza"),
     session_name: dia?.sesion || rutinaActual.nombre,
     variant: dia?.rutina || null,
@@ -320,6 +320,7 @@ function prepararRelojSesion(contenedor) {
     if (registro && !registro.finished_at) intervalo = setInterval(pintarTiempo, 1000);
   }
   const control = {
+    fecha: clave.fecha,
     iniciado: () => !!registro,
     mostrar: () => panel.scrollIntoView({ behavior: "smooth", block: "start" }),
     limpiar: () => clearInterval(intervalo),
@@ -347,6 +348,7 @@ function prepararRelojSesion(contenedor) {
       p_fecha: clave.fecha, p_rutina: clave.rutina, p_nombre: clave.nombre
     }).single();
     boton.disabled = false;
+    if (relojSesionActivo !== control) return;
     if (error || !data) { estado.textContent = "No se pudo iniciar el cronómetro."; return; }
     registro = data;
     pintar();
