@@ -28,6 +28,7 @@ let segundosRestantes = 0;
 let sesionHipertrofia = null;
 let contextoAudio = null;
 let relojSesionActivo = null;
+let actualizarAvisoSiguiente = null;
 function cerrarVistaReloj() {
   if (relojSesionActivo) relojSesionActivo.limpiar();
   relojSesionActivo = null;
@@ -205,6 +206,7 @@ function marcarSerieGuardada(row) {
   delete row.dataset.editando;
   row.querySelectorAll("input").forEach(input => { input.readOnly = true; });
   row.querySelector("button").textContent = "Editar";
+  actualizarAvisoSiguiente?.();
 }
 
 async function completarSerie(boton, descanso) {
@@ -216,6 +218,7 @@ async function completarSerie(boton, descanso) {
     row.dataset.editando = "true";
     inputs.forEach(input => { input.readOnly = false; });
     boton.textContent = "Guardar cambios";
+    actualizarAvisoSiguiente?.();
     inputs[0].focus();
     return;
   }
@@ -385,12 +388,20 @@ function activarNavegacionEjercicios(contenedor) {
   const anterior = controles.querySelector(".anterior-ejercicio");
   const siguiente = controles.querySelector(".siguiente-ejercicio");
   const finalizar = controles.querySelector(".finalizar-rutina");
+  function actualizarAviso() {
+    const ultimaSerie = tarjetas[actual]?.querySelector(".serie:last-child");
+    const listo = !siguiente.disabled && !!ultimaSerie?.classList.contains("completada");
+    siguiente.classList.toggle("siguiente-listo", listo);
+    siguiente.setAttribute("aria-label", listo ? "Siguiente ejercicio. Última serie completada" : "Siguiente ejercicio");
+  }
+  actualizarAvisoSiguiente = actualizarAviso;
   function mostrar(indice, desplazar = false) {
     actual = Math.max(0, Math.min(indice, tarjetas.length - 1));
     tarjetas.forEach((tarjeta, i) => { tarjeta.hidden = i !== actual; });
     progreso.textContent = "Ejercicio " + (actual + 1) + " de " + tarjetas.length;
     anterior.disabled = actual === 0;
     siguiente.disabled = actual === tarjetas.length - 1;
+    actualizarAviso();
     if (desplazar) tarjetas[actual].scrollIntoView({ behavior: "smooth", block: "start" });
   }
   anterior.addEventListener("click", () => mostrar(actual - 1, true));
