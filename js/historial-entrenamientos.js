@@ -20,7 +20,18 @@
     registros.push(...(data || []));
     if (!data || data.length < 500) break;
   }
-  if (!registros.length) {
+  const sesiones = [];
+  let errorTiempos = false;
+  for (let inicio = 0; ; inicio += 500) {
+    const { data, error } = await cliente.from("entrenamiento_sesiones")
+      .select("workout_date,routine_id,session_name,duration_seconds")
+      .eq("user_id", usuarioId).not("finished_at", "is", null)
+      .order("workout_date", { ascending: false }).order("id").range(inicio, inicio + 499);
+    if (error) { errorTiempos = true; break; }
+    sesiones.push(...(data || []));
+    if (!data || data.length < 500) break;
+  }
+  if (!registros.length && !sesiones.length) {
     panel.innerHTML = '<p class="historial-aviso">Todavía no hay sesiones guardadas. Completa una serie en Entrenamiento y aparecerá aquí.</p>';
     return;
   }
@@ -75,6 +86,14 @@
     li.replaceChildren(form);
     input.focus();
   }
+  function tiempoLegible(segundos) {
+    const total = Math.max(0, Math.floor(segundos || 0));
+    return [Math.floor(total / 3600), Math.floor(total / 60) % 60, total % 60]
+      .map(n => String(n).padStart(2, "0")).join(":");
+  }
+  const claveSesion = r => [r.workout_date, r.routine_id, r.session_name].join("|");
+  const tiempos = new Map(sesiones.map(s => [claveSesion(s), s]));
+  const mostradas = new Set();
   const dias = new Map();
   registros.forEach(r => {
     const clave = [r.workout_date, r.routine_id, r.session_name, r.variant, r.intensity].join("|");
@@ -88,6 +107,12 @@
     const titulo = [primero.workout_date, primero.session_name, primero.variant ? "Rutina " + primero.variant : null,
       primero.intensity ? "Tipo " + primero.intensity : null].filter(Boolean).join(" · ");
     articulo.append(nodo("h3", titulo));
+    const clave = claveSesion(primero);
+    const sesion = tiempos.get(clave);
+    if (sesion) {
+      articulo.append(nodo("p", "Tiempo de rutina · " + tiempoLegible(sesion.duration_seconds), "tiempo-guardado"));
+      mostradas.add(clave);
+    }
     const ejercicios = new Map();
     items.forEach(r => {
       if (!ejercicios.has(r.exercise_name)) ejercicios.set(r.exercise_name, []);
@@ -106,4 +131,11 @@
     });
     panel.append(articulo);
   });
+  sesiones.filter(s => !mostradas.has(claveSesion(s))).forEach(s => {
+    const articulo = nodo("article", null, "historial-dia");
+    articulo.append(nodo("h3", s.workout_date + " · " + s.session_name),
+      nodo("p", "Tiempo de rutina · " + tiempoLegible(s.duration_seconds), "tiempo-guardado"));
+    panel.append(articulo);
+  });
+  if (errorTiempos) panel.append(nodo("p", "No se pudieron cargar los tiempos de sesión.", "historial-aviso"));
 })();
