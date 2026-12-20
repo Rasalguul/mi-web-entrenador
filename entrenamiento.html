@@ -17,6 +17,13 @@
 .ejercicio{scroll-margin-top:80px}
 .serie button{background:#ffd000;color:#000}
 @media(max-width:700px){.acciones-ejercicios{display:grid;grid-template-columns:1fr 1fr}.acciones-ejercicios .finalizar-rutina{grid-column:1/-1}.rutina{padding:14px}.serie{grid-template-columns:1fr 1fr 1fr}.serie strong{grid-column:1/-1}.serie button{grid-column:auto}.serie input,.serie button{min-width:0;padding:9px 5px}}
+
+[hidden]{display:none!important}
+#notas-entrenador{background:#171717;border:1px solid #ffd000;border-radius:12px;padding:18px;margin:0 0 25px}
+#notas-entrenador h2{color:#ffd000;margin:0 0 12px}
+.nota-entrenador{border-top:1px solid #444;padding:12px 0}
+.nota-entrenador small{color:#aaa}
+.nota-entrenador p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
 </style>
 </head>
 <body>
@@ -25,9 +32,10 @@
 <main>
 <h1>Módulo de <span>Entrenamientos</span></h1>
 <p class="intro">Selecciona el objetivo para cargar la rutina correspondiente. La estructura está preparada para añadir ejercicios, series, descansos y alternativas.</p>
+<section id="notas-entrenador" hidden aria-label="Notas del entrenador"></section>
 <div class="selector" aria-label="Objetivo de entrenamiento"><button type="button" data-rutina="hipertrofia">🔒 Hipertrofia privada</button><button type="button" data-rutina="fuerza">🏋️ Fuerza</button><button type="button" data-rutina="recomposicion">🔥 Recomposición Corporal</button></div>
 <section class="rutina"><div class="rutina-cabecera"><span class="etiqueta">RUTINA ACTIVA</span><h2 id="nombre-rutina">Hipertrofia</h2></div><div id="contenido-rutina"></div></section>
 </main>
 <div id="timer-panel" class="timer-panel"><div class="timer-label">DESCANSO</div><div id="timer" class="timer">00:00</div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase-client.js"></script><script src="js/session-nav.js"></script><script src="js/entrenamientos.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase-client.js"></script><script src="js/session-nav.js"></script><script src="js/entrenamientos.js"></script><script src="js/notas-entrenador.js"></script>
 </body></html>
