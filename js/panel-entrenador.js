@@ -25,6 +25,8 @@
   let seleccionado = null;
   let peticionLibro = 0;
   let cargandoLista = false;
+  const borradores = new Map();
+  texto.addEventListener("input", () => { if (seleccionado) borradores.set(seleccionado, texto.value); });
 
   function elemento(tipo, texto, clase) {
     const nodo = document.createElement(tipo);
@@ -67,14 +69,17 @@
       estado.textContent = "No se pudieron cargar los usuarios.";
     } finally { cargandoLista = false; }
   }
-  async function abrirUsuario(usuario) {
+  async function abrirUsuario(usuario, conservar = false) {
+    const mismoUsuario = seleccionado === usuario.id;
     seleccionado = usuario.id;
     const numero = ++peticionLibro;
     pintarUsuarios();
     detalle.hidden = false;
     panel.querySelector(".panel-nombre").textContent = usuario.email || usuario.id;
-    texto.value = "";
-    resultado.textContent = "";
+    if (!conservar || !mismoUsuario) {
+      texto.value = borradores.get(usuario.id) || "";
+      resultado.textContent = "";
+    }
     libro.replaceChildren(elemento("p", "Cargando libro…"));
     try {
       const registros = await paginas("admin_libro_usuario", { p_usuario: usuario.id }, [["workout_date", false], ["id", true]]);
@@ -123,15 +128,19 @@
     const { error } = await cliente.rpc("admin_enviar_nota", { p_destinatario: destinatario, p_mensaje: mensaje });
     if (seleccionado === destinatario) {
       resultado.textContent = error ? "No se pudo enviar la nota." : "Nota enviada a Entrenamiento.";
-      if (!error) texto.value = "";
+      if (!error && texto.value.trim() === mensaje) {
+        texto.value = "";
+        borradores.delete(destinatario);
+      }
     }
     boton.disabled = false;
   });
-  panel.querySelector(".panel-actualizar").addEventListener("click", () => {
-    actualizarUsuarios();
+  async function refrescarPanel() {
+    await actualizarUsuarios();
     const usuario = usuarios.find(u => u.id === seleccionado);
-    if (usuario && confirm("¿Quieres recargar también el libro seleccionado? Se borrará el borrador de nota.")) abrirUsuario(usuario);
-  });
+    if (usuario) abrirUsuario(usuario, true);
+  }
+  panel.querySelector(".panel-actualizar").addEventListener("click", refrescarPanel);
   await actualizarUsuarios();
-  setInterval(() => { if (!document.hidden) actualizarUsuarios(); }, 45000);
+  setInterval(() => { if (!document.hidden) refrescarPanel(); }, 45000);
 })();
