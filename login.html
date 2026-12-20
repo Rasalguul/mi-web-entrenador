@@ -1,32 +1,87 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Acceso de usuarios | Thomas Duncan Orozco</title><link rel="stylesheet" href="css/navigation.css"><style>*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#0b0b0b;color:white}header{text-align:center;padding:45px 20px;background:#111}header h1{margin:0 0 10px}header p{color:#ccc}main{min-height:65vh;display:flex;justify-content:center;align-items:center;padding:40px 20px}.login{width:100%;max-width:420px;background:#171717;border:1px solid #333;border-radius:12px;padding:35px}.login h2{text-align:center;margin-top:0;font-size:30px}.login h2 span{color:#ffd000}.login p{text-align:center;color:#bbb;line-height:1.6}.campo{margin-top:20px}.campo label{display:block;margin-bottom:8px}.campo input{width:100%;padding:13px;border-radius:6px;border:1px solid #444;background:#0d0d0d;color:white;font-size:16px}.boton-login{width:100%;margin-top:25px;padding:13px;border:0;border-radius:6px;background:#e31b23;color:white;font-size:16px;font-weight:bold;cursor:pointer}.recuperar,.volver{display:block;text-align:center;margin-top:20px;color:#ccc;text-decoration:none}.volver{margin-top:25px;color:#aaa}@media(max-width:700px){.login{padding:25px 20px}}.indicador-sesion{display:inline-block;width:9px;height:9px;margin-right:8px;border-radius:50%;background:#32d674;box-shadow:0 0 0 2px rgba(50,214,116,.2);vertical-align:middle}.login [hidden]{display:none!important}.panel-sesion-activa{margin:22px 0;padding:16px;background:#101010;border:1px solid #2e6b45;border-radius:8px;text-align:center}.panel-sesion-activa p{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12px;color:#bff4d1}.boton-cerrar-sesion{width:100%;padding:12px;border:0;border-radius:6px;background:#ffd000;color:#111;font-size:16px;font-weight:bold;cursor:pointer}.boton-cerrar-sesion:hover{background:#ffe04d}</style></head>
-<body><nav class="menu"><div class="menu-contenido"><a href="index.html">Inicio</a>
-            <a href="cuestionarios.html">Cuestionarios</a><a href="sobre-mi.html">Sobre mí</a><a href="entrenamiento.html">Entrenamiento</a><a href="libros.html">Libros</a><a href="youtube.html">YouTube</a><a href="proyectos.html">Proyectos</a><a href="contacto.html">Contacto</a><a href="login.html" data-session-action>🔐 Zona usuarios</a></div></nav><header><h1>Thomas Duncan Orozco</h1><p>Entrenador personal · Culturismo · Composición corporal</p></header><main><div class="login"><h2>Zona de <span>usuarios</span></h2><p>Accede a tu espacio personal para consultar tus rutinas, vídeos y contenido.</p><div class="panel-sesion-activa" data-session-panel hidden><p><span class="indicador-sesion" aria-hidden="true"></span>Sesión activa</p><button class="boton-cerrar-sesion" type="button" data-logout-button hidden>Cerrar sesión</button></div><form id="loginForm"><div class="campo"><label for="email">Correo electrónico</label><input type="email" id="email" name="email" placeholder="Tu correo electrónico" required></div><div class="campo"><label for="password">Contraseña</label><input type="password" id="password" name="password" placeholder="Tu contraseña" required></div><button class="boton-login" type="submit">Iniciar sesión</button></form><p id="estado-acceso" role="status" hidden></p><button id="reenviar-confirmacion" type="button" class="boton-cerrar-sesion" hidden>Reenviar confirmación</button><a class="recuperar" href="restablecer-contrasena.html">¿Has olvidado tu contraseña?</a><a class="volver" href="index.html">← Volver a Inicio</a></div></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>const SUPABASE_URL="https://ojvgnwntoypxurkptubv.supabase.co";const SUPABASE_KEY="sb_publishable_LIJzOkLtmoztuWbRQ2l7LA_lOPw8byp";const supabaseClient=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);window.supabaseClient=supabaseClient;document.querySelector('.recuperar').addEventListener('click',async function(event){event.preventDefault();const email=document.getElementById('email').value.trim();if(!email){alert('Escribe primero tu correo electrónico.');return}const{error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:'https://rasalguul.github.io/mi-web-entrenador/restablecer-contrasena.html'});if(error){alert('Error al enviar el correo: '+error.message)}else{alert('Te hemos enviado un correo para restablecer tu contraseña.')}});const estadoAcceso=document.getElementById('estado-acceso');
-const reenviarConfirmacion=document.getElementById('reenviar-confirmacion');
-document.getElementById('loginForm').addEventListener('submit',async function(event){
-  event.preventDefault();
-  const email=document.getElementById('email').value.trim();
-  const password=document.getElementById('password').value;
-  estadoAcceso.hidden=true;
-  reenviarConfirmacion.hidden=true;
-  const{error}=await supabaseClient.auth.signInWithPassword({email,password});
-  if(error){
-    const pendiente=error.code==='email_not_confirmed'||/email not confirmed/i.test(error.message);
-    estadoAcceso.textContent=pendiente?'Tu correo aún no está confirmado. Abre el enlace de confirmación que recibiste por email.':error.code==='invalid_credentials'||/invalid login credentials/i.test(error.message)?'Correo o contraseña incorrectos.':'No se pudo iniciar sesión. Inténtalo de nuevo.';
-    estadoAcceso.hidden=false;
-    reenviarConfirmacion.hidden=!pendiente;
-    return;
-  }
-  const next=new URLSearchParams(window.location.search).get('next');
-  window.location.href=next==='entrenamiento-hipertrofia'?'entrenamiento.html?rutina=hipertrofia':'index.html';
-});
-reenviarConfirmacion.addEventListener('click',async function(){
-  const email=document.getElementById('email').value.trim();
-  if(!email)return;
-  reenviarConfirmacion.disabled=true;
-  const{error}=await supabaseClient.auth.resend({type:'signup',email,options:{emailRedirectTo:'https://rasalguul.github.io/mi-web-entrenador/login.html'}});
-  estadoAcceso.textContent=error?'No se pudo reenviar la confirmación. Inténtalo más tarde.':'Se ha solicitado otro correo de confirmación. Revisa también la carpeta de spam.';
-  estadoAcceso.hidden=false;
-  reenviarConfirmacion.disabled=false;
-});</script><script src="js/session-nav.js"></script></body></html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zona de usuarios | Thomas Duncan Orozco</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;font-family:Arial,sans-serif;color:#f2f2f2;background:radial-gradient(ellipse at 50% 45%,#202126 0%,#111216 50%,#090a0d 100%)}
+main{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px 16px}
+.login{width:min(100%,440px);padding:34px 32px 28px;background:linear-gradient(145deg,#242529,#191a1e);border:1px solid #44413a;border-radius:16px;box-shadow:0 20px 55px #0008,0 0 24px #e9a32312}
+.login h1{display:flex;align-items:center;justify-content:center;gap:11px;margin:0;color:#f4b34b;font-size:clamp(25px,6vw,32px);line-height:1.2}
+.icono{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.login h1 .icono{width:30px;height:30px}
+.login > p{color:#bcbcc1;text-align:center;line-height:1.55;margin:13px 0 25px;font-size:15px}
+.campo{margin:0 0 18px}
+.campo label{display:flex;align-items:center;gap:8px;margin-bottom:8px;color:#e5e5e7;font-size:14px}
+.campo label .icono{width:17px;height:17px;color:#e6a84d}
+.entrada{position:relative}
+.campo input{display:block;width:100%;height:46px;padding:0 13px;border:1px solid #47484d;border-radius:8px;background:#141519;color:#fff;font-size:16px;outline:none}
+.campo input::placeholder{color:#888990}
+.campo input:focus{border-color:#f1ad3b;box-shadow:0 0 0 3px #f1ad3b25}
+.entrada-password input{padding-right:47px}
+.ver-password{position:absolute;right:5px;top:5px;width:36px;height:36px;display:grid;place-items:center;background:transparent;border:0;color:#b9b9be;cursor:pointer}
+.opciones{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:2px 0 22px}
+.recordar{display:flex;align-items:center;gap:7px;color:#bcbcc1;font-size:13px;cursor:pointer}
+.recordar input{accent-color:#eaa02d;width:16px;height:16px;margin:0}
+.recuperar,.volver{background:none;border:0;padding:0;color:#efb24d;font:inherit;text-decoration:none;cursor:pointer}
+.recuperar{font-size:13px}
+.recuperar:hover,.volver:hover{text-decoration:underline}
+.boton-login,.boton-cerrar-sesion{width:100%;min-height:46px;border:1px solid #ffbd51;border-radius:8px;background:linear-gradient(105deg,#f9b532,#ea8d16);color:#171006;font-size:16px;font-weight:bold;cursor:pointer;box-shadow:0 4px 16px #ee941e38}
+.boton-login:hover,.boton-cerrar-sesion:hover{filter:brightness(1.09)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #ffd078;outline-offset:3px}
+#estado-acceso{font-size:14px;color:#f4c578;line-height:1.5;margin:15px 0 0}
+#reenviar-confirmacion{margin-top:10px;background:transparent;color:#f4b34b;border:1px solid #b67e30;border-radius:7px;padding:9px 12px;cursor:pointer}
+.volver{display:block;text-align:center;margin:20px auto 0;font-size:15px}
+.panel-sesion-activa{background:#181b19;border:1px solid #39664b;border-radius:9px;padding:16px;margin:12px 0}
+.panel-sesion-activa p{text-align:center;color:#bff4d1;margin:0 0 12px}
+.indicador-sesion{display:inline-block;width:9px;height:9px;margin-right:8px;border-radius:50%;background:#32d674}
+@media(max-width:480px){.login{padding:27px 20px 23px}.opciones{gap:12px}}
+</style>
+</head>
+<body>
+<main>
+<section class="login" aria-labelledby="titulo-login">
+  <h1 id="titulo-login">
+    <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3.5"/><path d="M2.5 20v-2a6.5 6.5 0 0 1 11-4.7"/><rect x="14" y="15" width="8" height="7" rx="1.5"/><path d="M16 15v-2a2 2 0 0 1 4 0v2"/></svg>
+    Zona de usuarios
+  </h1>
+  <p>Accede a tu espacio personal para consultar tus rutinas, vídeos y contenido.</p>
+  <div class="panel-sesion-activa" data-session-panel hidden>
+    <p><span class="indicador-sesion" aria-hidden="true"></span>Sesión activa</p>
+    <button class="boton-cerrar-sesion" type="button" data-logout-button hidden>Cerrar sesión</button>
+  </div>
+  <form id="loginForm">
+    <div class="campo">
+      <label for="email"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Correo electrónico</label>
+      <div class="entrada"><input type="email" id="email" name="email" autocomplete="username" placeholder="Tu correo electrónico" required></div>
+    </div>
+    <div class="campo">
+      <label for="password"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Contraseña</label>
+      <div class="entrada entrada-password">
+        <input type="password" id="password" name="password" autocomplete="current-password" placeholder="Tu contraseña" required>
+        <button id="ver-password" class="ver-password" type="button" aria-label="Mostrar contraseña" aria-pressed="false">
+          <svg class="icono ojo-cerrado" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.5 5.3A12 12 0 0 1 12 5c5.5 0 9 7 9 7a17 17 0 0 1-3.1 3.9M6.2 6.5A18 18 0 0 0 3 12s3.5 7 9 7a10 10 0 0 0 3.1-.5"/></svg>
+          <svg class="icono ojo-abierto" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M3 12s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="opciones">
+      <label class="recordar"><input type="checkbox" id="recordar">Recuérdame</label>
+      <button type="button" class="recuperar">¿Has olvidado tu contraseña?</button>
+    </div>
+    <button class="boton-login" type="submit">Iniciar sesión</button>
+    <p id="estado-acceso" role="status" hidden></p>
+    <button id="reenviar-confirmacion" type="button" hidden>Reenviar confirmación</button>
+  </form>
+  <a class="volver" href="index.html">← Volver a inicio</a>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/session-nav.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>
