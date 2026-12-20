@@ -150,7 +150,7 @@ function crearEjercicio(ejercicio) {
     (ejercicio.nota ? '<p class="nota-ejercicio">' + escaparHTML(ejercicio.nota) + '</p>' : '') +
     '<div class="series">' + Array.from({length: ejercicio.series}, (_, i) =>
       '<div class="serie" data-serie="' + (i + 1) + '"><strong>Serie ' + (i + 1) +
-      '</strong><input type="number" min="0" step="0.5" placeholder="Peso (kg)" aria-label="Peso serie ' + (i + 1) +
+      '</strong><input type="number" min="0" step="any" placeholder="Peso (kg)" aria-label="Peso serie ' + (i + 1) +
       '"><input type="number" min="0" placeholder="' + unidad + '" aria-label="' + unidad + ' de la serie ' + (i + 1) +
       '"><button type="button" onclick="completarSerie(this, ' + (descanso || 0) + ')">✓ Guardar</button></div>').join("") + '</div></article>';
 }
@@ -208,6 +208,7 @@ async function completarSerie(boton, descanso) {
     return;
   }
   const esCorreccion = row.dataset.editando === "true";
+  if (!Array.from(inputs).every(input => input.reportValidity())) return;
   if (!esCorreccion) prepararAudio();
   const { data: userData } = await cliente.auth.getUser();
   if (!userData?.user) {
@@ -222,7 +223,7 @@ async function completarSerie(boton, descanso) {
     reps: actual.duration_seconds ? null : (inputs[1].value === "" ? actual.target_reps : Number(inputs[1].value)),
     duration_seconds: duracion
   };
-  if (registro.weight_kg === null && actual.target_weight_kg !== null) registro.weight_kg = actual.target_weight_kg;
+  if (!esCorreccion && registro.weight_kg === null && actual.target_weight_kg !== null) registro.weight_kg = actual.target_weight_kg;
   const { error } = await cliente.from("entrenamiento_registros").upsert(registro, {
     onConflict: "user_id,workout_date,routine_id,exercise_id,set_number"
   });
