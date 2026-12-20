@@ -246,12 +246,13 @@ function emitirPitido() {
     const volumen = contextoAudio.createGain();
     oscilador.type = "sine";
     oscilador.frequency.value = 880;
-    volumen.gain.setValueAtTime(0.18, contextoAudio.currentTime);
-    volumen.gain.exponentialRampToValueAtTime(0.001, contextoAudio.currentTime + 0.18);
+    volumen.gain.setValueAtTime(0.001, contextoAudio.currentTime);
+    volumen.gain.exponentialRampToValueAtTime(0.7, contextoAudio.currentTime + 0.02);
+    volumen.gain.exponentialRampToValueAtTime(0.001, contextoAudio.currentTime + 0.3);
     oscilador.connect(volumen);
     volumen.connect(contextoAudio.destination);
     oscilador.start();
-    oscilador.stop(contextoAudio.currentTime + 0.18);
+    oscilador.stop(contextoAudio.currentTime + 0.3);
   } catch (_) {}
 }
 function activarNavegacionEjercicios(contenedor) {
