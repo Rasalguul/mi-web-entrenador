@@ -82,10 +82,20 @@
     }
     libro.replaceChildren(elemento("p", "Cargando libro…"));
     try {
-      const registros = await paginas("admin_libro_usuario", { p_usuario: usuario.id }, [["workout_date", false], ["id", true]]);
+      const [registros, sesiones] = await Promise.all([
+        paginas("admin_libro_usuario", { p_usuario: usuario.id }, [["workout_date", false], ["id", true]]),
+        paginas("admin_sesiones_usuario", { p_usuario: usuario.id }, [["workout_date", false], ["id", true]])
+      ]);
       if (numero !== peticionLibro) return;
       libro.replaceChildren();
-      if (!registros.length) { libro.append(elemento("p", "Todavía no hay series guardadas.")); return; }
+      if (!registros.length && !sesiones.length) { libro.append(elemento("p", "Todavía no hay series guardadas.")); return; }
+      const claveSesion = r => [r.workout_date, r.routine_id, r.session_name].join("|");
+      const tiempos = new Map(sesiones.map(s => [claveSesion(s), s]));
+      const mostradas = new Set();
+      function tiempoLegible(segundos) {
+        const n = Math.max(0, Math.floor(segundos || 0));
+        return [Math.floor(n / 3600), Math.floor(n / 60) % 60, n % 60].map(v => String(v).padStart(2, "0")).join(":");
+      }
       const dias = new Map();
       registros.forEach(r => {
         const clave = [r.workout_date, r.session_name, r.routine_id, r.variant, r.intensity].join("|");
@@ -96,6 +106,11 @@
         const primero = series[0];
         const articulo = elemento("article", null, "panel-dia");
         articulo.append(elemento("h4", [primero.workout_date, primero.session_name, primero.variant, primero.intensity].filter(Boolean).join(" · ")));
+        const clave = claveSesion(primero);
+        if (tiempos.has(clave)) {
+          articulo.append(elemento("p", "Tiempo de rutina · " + tiempoLegible(tiempos.get(clave).duration_seconds)));
+          mostradas.add(clave);
+        }
         const ejercicios = new Map();
         series.forEach(r => {
           if (!ejercicios.has(r.exercise_name)) ejercicios.set(r.exercise_name, []);
@@ -111,6 +126,12 @@
           });
           articulo.append(ul);
         });
+        libro.append(articulo);
+      });
+      sesiones.filter(s => !mostradas.has(claveSesion(s))).forEach(s => {
+        const articulo = elemento("article", null, "panel-dia");
+        articulo.append(elemento("h4", s.workout_date + " · " + s.session_name),
+          elemento("p", "Tiempo de rutina · " + tiempoLegible(s.duration_seconds)));
         libro.append(articulo);
       });
     } catch (_) {
