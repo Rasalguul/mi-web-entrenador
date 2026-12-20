@@ -25,7 +25,9 @@ main{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:
 .ver-password{position:absolute;right:5px;top:5px;width:36px;height:36px;display:grid;place-items:center;background:transparent;border:0;color:#b9b9be;cursor:pointer}
 .opciones{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:2px 0 22px}
 .recordar{display:flex;align-items:center;gap:7px;color:#bcbcc1;font-size:13px;cursor:pointer}
-.recordar input{accent-color:#eaa02d;width:16px;height:16px;margin:0}
+.recordar input{appearance:none;width:16px;height:16px;margin:0;border:1px solid #67676b;border-radius:4px;background:#17181b;display:grid;place-content:center;cursor:pointer}
+.recordar input:checked{background:#eaa02d;border-color:#f4b34b}
+.recordar input:checked::after{content:"";width:7px;height:4px;border-left:2px solid #171006;border-bottom:2px solid #171006;transform:rotate(-45deg) translateY(-1px)}
 .recuperar,.volver{background:none;border:0;padding:0;color:#efb24d;font:inherit;text-decoration:none;cursor:pointer}
 .recuperar{font-size:13px}
 .recuperar:hover,.volver:hover{text-decoration:underline}
