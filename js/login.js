@@ -16,8 +16,8 @@
     password.type = visible ? "text" : "password";
     ver.setAttribute("aria-label", visible ? "Ocultar contraseña" : "Mostrar contraseña");
     ver.setAttribute("aria-pressed", String(visible));
-    ver.querySelector(".ojo-abierto").hidden = !visible;
-    ver.querySelector(".ojo-cerrado").hidden = visible;
+    ver.querySelector(".ojo-abierto").toggleAttribute("hidden", !visible);
+    ver.querySelector(".ojo-cerrado").toggleAttribute("hidden", visible);
   });
   formulario.addEventListener("submit", async evento => {
     evento.preventDefault();
