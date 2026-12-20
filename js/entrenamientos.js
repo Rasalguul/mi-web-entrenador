@@ -184,16 +184,31 @@ async function cargarRegistros(fecha, rutinaId) {
     if (!row) return;
     row.querySelectorAll("input")[0].value = registro.weight_kg ?? "";
     row.querySelectorAll("input")[1].value = registro.reps ?? registro.duration_seconds ?? "";
-    row.classList.add("completada");
-    row.querySelector("button").textContent = "✓ Guardado";
+    marcarSerieGuardada(row);
   });
 }
 
+function marcarSerieGuardada(row) {
+  row.classList.add("completada");
+  delete row.dataset.editando;
+  row.querySelectorAll("input").forEach(input => { input.readOnly = true; });
+  row.querySelector("button").textContent = "Editar";
+}
+
 async function completarSerie(boton, descanso) {
-  prepararAudio();
   const row = boton.closest(".serie");
   const card = boton.closest(".ejercicio");
   const inputs = row.querySelectorAll("input");
+  if (row.classList.contains("completada")) {
+    row.classList.remove("completada");
+    row.dataset.editando = "true";
+    inputs.forEach(input => { input.readOnly = false; });
+    boton.textContent = "Guardar cambios";
+    inputs[0].focus();
+    return;
+  }
+  const esCorreccion = row.dataset.editando === "true";
+  if (!esCorreccion) prepararAudio();
   const { data: userData } = await cliente.auth.getUser();
   if (!userData?.user) {
     alert("Inicia sesión para guardar tus pesos y repeticiones.");
@@ -212,9 +227,8 @@ async function completarSerie(boton, descanso) {
     onConflict: "user_id,workout_date,routine_id,exercise_id,set_number"
   });
   if (error) { alert("No se pudo guardar la serie. Inténtalo de nuevo."); return; }
-  row.classList.add("completada");
-  boton.textContent = "✓ Guardado";
-  if (descanso > 0) iniciarTemporizador(descanso);
+  marcarSerieGuardada(row);
+  if (!esCorreccion && descanso > 0) iniciarTemporizador(descanso);
 }
 
 function iniciarTemporizador(segundos) {
