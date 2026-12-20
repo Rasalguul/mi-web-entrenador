@@ -27,6 +27,16 @@ let temporizador = null;
 let segundosRestantes = 0;
 let sesionHipertrofia = null;
 let contextoAudio = null;
+let relojSesionActivo = null;
+function cerrarVistaReloj() {
+  if (relojSesionActivo) relojSesionActivo.limpiar();
+  relojSesionActivo = null;
+}
+function formatearTiempoSesion(segundos) {
+  const total = Math.max(0, Math.floor(segundos || 0));
+  return [Math.floor(total / 3600), Math.floor(total / 60) % 60, total % 60]
+    .map(n => String(n).padStart(2, "0")).join(":");
+}
 const selector = document.querySelectorAll("[data-rutina]");
 const nombreRutina = document.getElementById("nombre-rutina");
 const contenidoRutina = document.getElementById("contenido-rutina");
@@ -70,6 +80,7 @@ async function cargarCalendarioHipertrofia() {
 }
 
 function mostrarSesionHipertrofia(indice) {
+  cerrarVistaReloj();
   const plan = window.planHipertrofia;
   const dia = plan?.calendario[indice];
   const detalle = document.getElementById("detalle-hipertrofia");
@@ -120,6 +131,7 @@ function slug(texto) {
 }
 
 function cargarRutina(id) {
+  cerrarVistaReloj();
   rutinaActual = rutinas[id];
   selector.forEach(b => b.classList.toggle("activo", b.dataset.rutina === id));
   nombreRutina.textContent = rutinaActual.nombre;
@@ -215,6 +227,11 @@ async function completarSerie(boton, descanso) {
     alert("Inicia sesión para guardar tus pesos y repeticiones.");
     return;
   }
+  if (!esCorreccion && !relojSesionActivo?.iniciado()) {
+    alert("Pulsa Empezar rutina para iniciar el cronómetro antes de guardar series.");
+    relojSesionActivo?.mostrar();
+    return;
+  }
   const actual = contextoRegistro(card);
   const duracion = actual.duration_seconds ? Number(inputs[1].value) || actual.duration_seconds : null;
   const registro = {
@@ -270,9 +287,96 @@ function emitirPitido() {
     oscilador.stop(contextoAudio.currentTime + 0.3);
   } catch (_) {}
 }
+function prepararRelojSesion(contenedor) {
+  cerrarVistaReloj();
+  const dia = sesionHipertrofia;
+  const clave = {
+    fecha: dia?.fecha || fechaLocal(),
+    rutina: dia ? "hipertrofia" : (rutinaActual === rutinas.recomposicion ? "recomposicion" : "fuerza"),
+    nombre: dia?.sesion || rutinaActual.nombre
+  };
+  const panel = document.createElement("section");
+  panel.className = "reloj-sesion";
+  panel.innerHTML = '<div><span class="etiqueta">TIEMPO DE RUTINA</span><div class="tiempo-sesion" aria-live="off">00:00:00</div></div>' +
+    '<div><button type="button" class="empezar-sesion" hidden>Empezar rutina</button><p class="estado-reloj" role="status">Cargando cronómetro…</p></div>';
+  contenedor.insertBefore(panel, contenedor.firstChild);
+  const tiempo = panel.querySelector(".tiempo-sesion");
+  const boton = panel.querySelector("button");
+  const estado = panel.querySelector(".estado-reloj");
+  let registro = null;
+  let intervalo = null;
+  let cargado = false;
+  function pintarTiempo() {
+    const segundos = registro?.finished_at ? registro.duration_seconds :
+      (registro ? Math.floor((Date.now() - Date.parse(registro.started_at)) / 1000) : 0);
+    tiempo.textContent = formatearTiempoSesion(segundos);
+  }
+  function pintar() {
+    clearInterval(intervalo);
+    pintarTiempo();
+    boton.hidden = !!registro;
+    estado.textContent = registro?.finished_at ? "Tiempo guardado en Libros." :
+      (registro ? "Cronómetro en marcha." : "Pulsa Empezar rutina cuando comiences.");
+    if (registro && !registro.finished_at) intervalo = setInterval(pintarTiempo, 1000);
+  }
+  const control = {
+    iniciado: () => !!registro,
+    mostrar: () => panel.scrollIntoView({ behavior: "smooth", block: "start" }),
+    limpiar: () => clearInterval(intervalo),
+    duracion: () => registro?.duration_seconds || 0,
+    finalizar: async () => {
+      if (!cargado || !registro) {
+        estado.textContent = cargado ? "Empieza la rutina antes de finalizar." : "No se pudo cargar el cronómetro. Recarga la página.";
+        control.mostrar();
+        return false;
+      }
+      if (registro.finished_at) return true;
+      const { data, error } = await cliente.rpc("finalizar_sesion_entrenamiento", {
+        p_fecha: clave.fecha, p_rutina: clave.rutina
+      }).single();
+      if (error || !data) { estado.textContent = "No se pudo guardar el tiempo. Inténtalo de nuevo."; return false; }
+      registro = data;
+      pintar();
+      return true;
+    }
+  };
+  relojSesionActivo = control;
+  boton.addEventListener("click", async () => {
+    boton.disabled = true;
+    const { data, error } = await cliente.rpc("iniciar_sesion_entrenamiento", {
+      p_fecha: clave.fecha, p_rutina: clave.rutina, p_nombre: clave.nombre
+    }).single();
+    boton.disabled = false;
+    if (error || !data) { estado.textContent = "No se pudo iniciar el cronómetro."; return; }
+    registro = data;
+    pintar();
+  });
+  (async () => {
+    const { data: auth } = await cliente.auth.getUser();
+    if (relojSesionActivo !== control) return;
+    if (!auth?.user) {
+      estado.textContent = "Inicia sesión para guardar el tiempo de tu rutina.";
+      const enlace = document.createElement("a");
+      enlace.href = clave.rutina === "hipertrofia" ? "login.html?next=entrenamiento-hipertrofia" : "login.html";
+      enlace.textContent = "Iniciar sesión";
+      panel.append(enlace);
+      return;
+    }
+    const { data, error } = await cliente.from("entrenamiento_sesiones").select("*")
+      .eq("user_id", auth.user.id).eq("workout_date", clave.fecha).eq("routine_id", clave.rutina).maybeSingle();
+    if (relojSesionActivo !== control) return;
+    if (error) { estado.textContent = "No se pudo consultar el cronómetro."; return; }
+    registro = data;
+    cargado = true;
+    pintar();
+  })();
+  return control;
+}
+
 function activarNavegacionEjercicios(contenedor) {
   const tarjetas = Array.from(contenedor.querySelectorAll(".ejercicio"));
   if (!tarjetas.length) return;
+  const relojSesion = prepararRelojSesion(contenedor);
   let actual = 0;
   const controles = document.createElement("nav");
   controles.className = "navegacion-ejercicios";
@@ -296,10 +400,14 @@ function activarNavegacionEjercicios(contenedor) {
   }
   anterior.addEventListener("click", () => mostrar(actual - 1, true));
   siguiente.addEventListener("click", () => mostrar(actual + 1, true));
-  finalizar.addEventListener("click", () => {
+  finalizar.addEventListener("click", async () => {
     const total = tarjetas.reduce((n, t) => n + t.querySelectorAll(".serie").length, 0);
     const guardadas = tarjetas.reduce((n, t) => n + t.querySelectorAll(".serie.completada").length, 0);
     if (guardadas < total && !confirm("Quedan series sin guardar. ¿Quieres finalizar igualmente?")) return;
+    finalizar.disabled = true;
+    const finalizada = await relojSesion.finalizar();
+    finalizar.disabled = false;
+    if (!finalizada) return;
     clearInterval(temporizador);
     timerPanel.classList.remove("visible", "terminado");
     tarjetas.forEach(t => { t.hidden = true; });
@@ -308,6 +416,7 @@ function activarNavegacionEjercicios(contenedor) {
     resumen.className = "resumen-rutina";
     resumen.innerHTML = '<span class="etiqueta">SESIÓN FINALIZADA</span><h3>Rutina finalizada</h3>' +
       '<p>Series guardadas: ' + guardadas + ' de ' + total + '.</p>' +
+      '<p>Tiempo de rutina: ' + formatearTiempoSesion(relojSesion.duracion()) + '</p>' +
       '<button type="button" class="boton-sustituir">Volver a la rutina</button>';
     contenedor.appendChild(resumen);
     resumen.querySelector("button").addEventListener("click", () => {
