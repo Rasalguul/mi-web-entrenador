@@ -100,6 +100,11 @@
     if (!dias.has(clave)) dias.set(clave, []);
     dias.get(clave).push(r);
   });
+  const logros = new Map();
+  try {
+    const { data } = await cliente.rpc("logros_libro_entrenamiento");
+    (data || []).forEach(l => logros.set(l.fecha + "|" + l.nombre, l));
+  } catch (_) {}
   panel.replaceChildren();
   dias.forEach(items => {
     const primero = items[0];
@@ -121,7 +126,16 @@
     ejercicios.forEach((series, nombre) => {
       const bloque = nodo("div", null, "historial-ejercicio");
       const lista = nodo("ul");
-      bloque.append(nodo("strong", nombre.toLocaleUpperCase("es-ES")), lista);
+      const tituloEjercicio = nodo("strong", nombre.toLocaleUpperCase("es-ES"));
+      const logro = logros.get(primero.workout_date + "|" + nombre.trim().toLocaleLowerCase("es-ES"));
+      if (logro && (logro.es_record || logro.es_igual)) {
+        const distintivo = nodo("span", logro.es_record ? "👑" : "=", "distintivo-peso");
+        const descripcion = logro.es_record ? "Récord de peso" : "Mismo peso en cuatro días de registro";
+        distintivo.title = descripcion;
+        distintivo.setAttribute("aria-label", descripcion);
+        tituloEjercicio.append(" ", distintivo);
+      }
+      bloque.append(tituloEjercicio, lista);
       series.forEach(r => {
         const li = nodo("li");
         mostrarSerie(li, r);
