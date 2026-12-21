@@ -556,9 +556,32 @@ function activarNavegacionEjercicios(contenedor) {
     resumen.innerHTML = '<span class="etiqueta">SESIÓN FINALIZADA</span><h3>Rutina finalizada</h3>' +
       '<p>Series guardadas: ' + guardadas + ' de ' + total + '.</p>' +
       '<p>Tiempo de rutina: ' + formatearTiempoSesion(relojSesion.duracion()) + '</p>' +
-      '<button type="button" class="boton-sustituir">Volver a la rutina</button>';
+      '<div class="acciones-resumen"><button type="button" class="boton-sustituir volver-rutina">Volver a la rutina</button>' +
+      '<button type="button" class="finalizar-dia">Finalizar día</button></div><p class="estado-finalizar-dia" role="status"></p>';
     contenedor.appendChild(resumen);
-    resumen.querySelector("button").addEventListener("click", () => {
+    const volver = resumen.querySelector(".volver-rutina");
+    const dia = resumen.querySelector(".finalizar-dia");
+    const estadoDia = resumen.querySelector(".estado-finalizar-dia");
+    dia.addEventListener("click", async () => {
+      dia.disabled = volver.disabled = true;
+      estadoDia.textContent = "Guardando rutina y cerrando sesión…";
+      try {
+        const guardada = await relojSesion.finalizar();
+        if (!guardada) {
+          estadoDia.textContent = "No se pudo guardar la rutina. Inténtalo de nuevo.";
+          return;
+        }
+        try { await cliente.rpc("registrar_presencia", { p_activo: false }); } catch (_) {}
+        const { error } = await cliente.auth.signOut({ scope: "local" });
+        if (error) throw error;
+        window.location.href = "login.html?cerrada=1";
+      } catch (_) {
+        estadoDia.textContent = "No se pudo cerrar la sesión. Inténtalo de nuevo.";
+      } finally {
+        dia.disabled = volver.disabled = false;
+      }
+    });
+    volver.addEventListener("click", () => {
       resumen.remove();
       controles.hidden = false;
       mostrar(actual, true);
