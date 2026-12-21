@@ -49,17 +49,33 @@ const fechaLocal = () => {
   return new Date(ahora.getTime() - ahora.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 };
 
+function centrarEnMovil(elemento) {
+  if (!elemento || !window.matchMedia("(max-width: 700px)").matches) return;
+  requestAnimationFrame(() => {
+    if (!elemento.isConnected) return;
+    const rect = elemento.getBoundingClientRect();
+    const menu = document.querySelector(".menu");
+    const margen = Math.max(12, (menu?.getBoundingClientRect().height || 0) + 10);
+    const alto = Math.max(0, window.innerHeight - margen - 12);
+    const desplazamiento = rect.top + window.scrollY - margen - Math.max(0, (alto - rect.height) / 2);
+    window.scrollTo({ top: Math.max(0, desplazamiento), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  });
+}
+
 function mostrarAccesoHipertrofia() {
   contenidoRutina.innerHTML = '<div class="estado-vacio"><div class="estado-icono">🔒</div><h3>Rutina privada</h3><p>Inicia sesión con tu cuenta autorizada para consultar Hipertrofia.</p><a class="boton-sustituir" href="login.html?next=entrenamiento-hipertrofia">Iniciar sesión</a></div>';
 }
 
-async function cargarCalendarioHipertrofia() {
+async function cargarCalendarioHipertrofia(enfocar = false) {
   const { data: userData } = await cliente.auth.getUser();
-  if (!userData?.user) { mostrarAccesoHipertrofia(); return; }
+  if (rutinaActual !== rutinas.hipertrofia) return;
+  if (!userData?.user) { mostrarAccesoHipertrofia(); if (enfocar) centrarEnMovil(contenidoRutina.firstElementChild); return; }
   const { data, error } = await cliente.from("hipertrofia_programa")
     .select("calendario, ejercicios").eq("owner_id", userData.user.id).maybeSingle();
+  if (rutinaActual !== rutinas.hipertrofia) return;
   if (error || !data) {
     contenidoRutina.innerHTML = '<div class="estado-vacio"><h3>Sin acceso</h3><p>Esta rutina está disponible únicamente para la cuenta autorizada.</p></div>';
+    if (enfocar) centrarEnMovil(contenidoRutina.firstElementChild);
     return;
   }
   window.planHipertrofia = data;
@@ -76,8 +92,12 @@ async function cargarCalendarioHipertrofia() {
   }).join("");
   contenidoRutina.innerHTML = '<label class="selector-dia">Sesiones del calendario<select id="fecha-hipertrofia">' + opciones + '</select></label><div id="detalle-hipertrofia"></div>';
   const select = document.getElementById("fecha-hipertrofia");
-  select.addEventListener("change", () => mostrarSesionHipertrofia(Number(select.value)));
+  select.addEventListener("change", () => {
+    mostrarSesionHipertrofia(Number(select.value));
+    centrarEnMovil(select.closest(".selector-dia"));
+  });
   mostrarSesionHipertrofia(indiceInicial);
+  if (enfocar) centrarEnMovil(select.closest(".selector-dia"));
 }
 
 function mostrarSesionHipertrofia(indice) {
@@ -131,21 +151,23 @@ function slug(texto) {
     .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
-function cargarRutina(id) {
+function cargarRutina(id, enfocar = false) {
   cerrarVistaReloj();
   rutinaActual = rutinas[id];
   selector.forEach(b => b.classList.toggle("activo", b.dataset.rutina === id));
   nombreRutina.textContent = rutinaActual.nombre;
-  if (id === "hipertrofia") { cargarCalendarioHipertrofia(); return; }
+  if (id === "hipertrofia") { cargarCalendarioHipertrofia(enfocar); return; }
   sesionHipertrofia = null;
   if (!rutinaActual.bloques.length) {
     contenidoRutina.innerHTML = '<div class="estado-vacio"><div class="estado-icono">🏋️</div><h3>Rutina preparada</h3><p>La estructura está lista. Aquí aparecerán los ejercicios cuando se configure esta rutina.</p></div>';
+    if (enfocar) centrarEnMovil(contenidoRutina.firstElementChild);
     return;
   }
   contenidoRutina.innerHTML = rutinaActual.bloques.map(b => '<section class="bloque"><h3>' +
     escaparHTML(b.nombre) + '</h3>' + b.ejercicios.map(crearEjercicio).join("") + '</section>').join("");
   activarNavegacionEjercicios(contenidoRutina);
   cargarRegistros(fechaLocal(), id);
+  if (enfocar) centrarEnMovil(contenidoRutina.querySelector(".ejercicio"));
 }
 
 function crearEjercicio(ejercicio) {
@@ -480,7 +502,10 @@ function activarNavegacionEjercicios(contenedor) {
     anterior.disabled = actual === 0;
     siguiente.disabled = actual === tarjetas.length - 1;
     actualizarAviso();
-    if (desplazar) tarjetas[actual].scrollIntoView({ behavior: "smooth", block: "start" });
+    if (desplazar) {
+      if (window.matchMedia("(max-width: 700px)").matches) centrarEnMovil(tarjetas[actual]);
+      else tarjetas[actual].scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   }
   anterior.addEventListener("click", () => mostrar(actual - 1, true));
   siguiente.addEventListener("click", () => mostrar(actual + 1, true));
@@ -508,11 +533,19 @@ function activarNavegacionEjercicios(contenedor) {
       controles.hidden = false;
       mostrar(actual, true);
     });
-    resumen.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (window.matchMedia("(max-width: 700px)").matches) centrarEnMovil(resumen);
+    else resumen.scrollIntoView({ behavior: "smooth", block: "start" });
   });
   mostrar(0);
 }
-selector.forEach(b => b.addEventListener("click", () => cargarRutina(b.dataset.rutina)));
+contenidoRutina.addEventListener("focusin", evento => {
+  if (evento.target.matches(".serie input")) centrarEnMovil(evento.target.closest(".serie"));
+});
+contenidoRutina.addEventListener("click", evento => {
+  const boton = evento.target.closest(".serie button, .controles-reloj button");
+  if (boton) centrarEnMovil(boton.closest(".serie, .reloj-sesion"));
+});
+selector.forEach(b => b.addEventListener("click", () => cargarRutina(b.dataset.rutina, true)));
 const parametros = new URLSearchParams(location.search);
 const rutinaSolicitada = parametros.get("rutina");
 cargarRutina(Object.prototype.hasOwnProperty.call(rutinas, rutinaSolicitada) ? rutinaSolicitada : "hipertrofia");
