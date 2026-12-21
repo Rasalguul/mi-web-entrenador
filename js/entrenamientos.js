@@ -83,6 +83,13 @@ async function restaurarSerieActual(navegacion, fecha, rutina, restaurar) {
     // Si no se puede consultar el historial, se conserva la vista inicial.
     return;
   }
+  if (restaurar && parametros.get("reiniciar") === "1" && contenidoRutina.querySelector(".serie.completada")) {
+    const aviso = document.createElement("p");
+    aviso.className = "estado-reanudacion";
+    aviso.setAttribute("role", "status");
+    aviso.textContent = "Hoy ya tienes series guardadas. Se conservan para evitar duplicados. Puedes eliminarlas desde Libros si quieres empezar de cero.";
+    contenidoRutina.before(aviso);
+  }
   if (restaurar && !interaccionInicial) navegacion?.irASerieActual(posicionReanudada?.ejercicio);
   posicionReanudada = null;
 }
@@ -101,10 +108,7 @@ function centrarEnMovil(elemento) {
 }
 
 function fechaSolicitada() {
-  const fecha = parametros.get("fecha");
-  if (parametros.get("reiniciar") !== "1" || !/^\d{4}-\d{2}-\d{2}$/.test(fecha || "")) return null;
-  const valor = new Date(fecha + "T00:00:00Z");
-  return !Number.isNaN(valor.getTime()) && valor.toISOString().slice(0, 10) === fecha ? fecha : null;
+  return parametros.get("reiniciar") === "1" ? fechaLocal() : null;
 }
 function fechaParaRutina(id) {
   if (posicionReanudada?.rutina === id) return posicionReanudada.fecha;
@@ -134,7 +138,8 @@ async function cargarCalendarioHipertrofia(enfocar = false, restaurar = false) {
   const fechaElegida = posicionReanudada?.rutina === "hipertrofia" ? posicionReanudada.fecha :
     (rutinaSolicitada === "hipertrofia" ? fechaSolicitada() : null);
   const indiceGuardado = fechaElegida ? data.calendario.findIndex(d => d.fecha === fechaElegida) : -1;
-  const indiceInicial = indiceGuardado >= 0 ? indiceGuardado : (indiceHoy >= 0 ? indiceHoy : (primerDiaFuturo >= 0 ? primerDiaFuturo : 0));
+  const sinSesionHoy = parametros.get("reiniciar") === "1" && indiceHoy < 0 && !posicionReanudada;
+  const indiceInicial = sinSesionHoy ? -1 : (indiceGuardado >= 0 ? indiceGuardado : (indiceHoy >= 0 ? indiceHoy : (primerDiaFuturo >= 0 ? primerDiaFuturo : 0)));
   const opciones = data.calendario.map((dia, indice) => {
     const fecha = new Date(dia.fecha + "T12:00:00");
     const detalle = dia.sesion === "Descanso" ? "Descanso" :
@@ -142,14 +147,17 @@ async function cargarCalendarioHipertrofia(enfocar = false, restaurar = false) {
     const seleccionado = indice === indiceInicial ? " selected" : "";
     return '<option value="' + indice + '"' + seleccionado + '>' + escaparHTML(fecha.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" }) + " · " + detalle) + "</option>";
   }).join("");
-  contenidoRutina.innerHTML = '<label class="selector-dia">Sesiones del calendario<select id="fecha-hipertrofia">' + opciones + '</select></label><div id="detalle-hipertrofia"></div>';
+  contenidoRutina.innerHTML = '<label class="selector-dia">Sesiones del calendario<select id="fecha-hipertrofia">' +
+    (sinSesionHoy ? '<option value="" selected>Elige una fecha</option>' : '') + opciones + '</select></label><div id="detalle-hipertrofia"></div>';
   const select = document.getElementById("fecha-hipertrofia");
   select.addEventListener("change", () => {
+    if (select.value === "") return;
     mostrarSesionHipertrofia(Number(select.value));
     guardarPosicion(document.querySelector("#detalle-hipertrofia .ejercicio:not([hidden])"));
     centrarEnMovil(select.closest(".selector-dia"));
   });
-  mostrarSesionHipertrofia(indiceInicial, restaurar);
+  if (sinSesionHoy) document.getElementById("detalle-hipertrofia").textContent = "No hay una sesión programada para hoy. Puedes elegir otro día en el calendario.";
+  else mostrarSesionHipertrofia(indiceInicial, restaurar);
   if (enfocar) {
     centrarEnMovil(select.closest(".selector-dia"));
     guardarPosicion(document.querySelector("#detalle-hipertrofia .ejercicio:not([hidden])"));
