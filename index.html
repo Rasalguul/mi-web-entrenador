@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mi Web | Entrenador Personal y Culturismo</title>
     <link rel="stylesheet" href="css/navigation.css">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icons/icon-180.png">
+    <meta name="theme-color" content="#0f0f0f">
 
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -37,6 +40,7 @@
         .redes a:hover { border-color: #ffd000; color: #ffd000; }
         footer { background: #050505; border-top: 1px solid #222; text-align: center; padding: 30px 20px; color: #777; }
         img { max-width: 100%; height: auto; display: block; }
+    .instalar-web{margin-top:16px}.instalar-web button{border:0;cursor:pointer;font-size:16px}.instalar-web p{color:#ccc;font-size:14px;max-width:420px;margin:auto}
     </style>
 </head>
 <body>
@@ -64,9 +68,10 @@
         <div>
             <a class="boton" href="contacto.html">CONTACTAR</a>
             <a class="boton" href="entrenamiento.html">VER ENTRENAMIENTO</a>
+            <div class="instalar-web"><button class="boton" id="instalar-web" type="button">Tenlo en el móvil</button><p id="estado-instalar" role="status"></p></div>
         </div>
     </section>
 
     <footer><p>© 2026 Thomas Orozco · Creador de la página web · Entrenador personal de culturismo y recomposición corporal</p></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase-client.js"></script><script src="js/session-nav.js"></script></body>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase-client.js"></script><script src="js/session-nav.js"></script><script src="js/instalar-web.js"></script></body>
 </html>
