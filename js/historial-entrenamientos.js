@@ -15,11 +15,11 @@
       const aviso = document.createElement("section");
       aviso.className = "aviso-reinicio";
       const texto = document.createElement("p");
-      texto.textContent = "Día eliminado. Puedes empezar esa rutina desde cero.";
+      texto.textContent = "Día eliminado. Puedes empezar la rutina con la fecha de hoy. Para otro día, usa el calendario.";
       const enlace = document.createElement("a");
-      const parametros = new URLSearchParams({ rutina: reinicio.rutina, fecha: reinicio.fecha, reiniciar: "1" });
+      const parametros = new URLSearchParams({ rutina: reinicio.rutina, reiniciar: "1" });
       enlace.href = "entrenamiento.html?" + parametros.toString();
-      enlace.textContent = "Empezar rutina de cero";
+      enlace.textContent = "Empezar rutina de hoy";
       aviso.append(texto, enlace);
       panel.before(aviso);
     }
