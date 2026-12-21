@@ -41,6 +41,32 @@
     if (clase) el.className = clase;
     return el;
   }
+  function botonEliminar(etiqueta, pregunta, accion) {
+    const boton = nodo("button", "×", "eliminar-libro");
+    boton.type = "button";
+    boton.title = etiqueta;
+    boton.setAttribute("aria-label", etiqueta);
+    boton.addEventListener("click", async () => {
+      if (!confirm(pregunta + " Esta acción no se puede deshacer.")) return;
+      boton.disabled = true;
+      try {
+        const { error } = await accion();
+        if (error) throw error;
+        location.reload();
+      } catch (_) {
+        boton.disabled = false;
+        alert("No se pudo eliminar. Inténtalo de nuevo.");
+      }
+    });
+    return boton;
+  }
+  function cabeceraDia(articulo, titulo, fecha, rutina, nombre) {
+    const cabecera = nodo("div", null, "cabecera-dia-libro");
+    cabecera.append(nodo("h3", titulo), botonEliminar("Eliminar rutina del día",
+      "¿Quieres eliminar toda esta rutina del día " + fecha + "?",
+      () => cliente.rpc("eliminar_dia_libro", { p_fecha: fecha, p_rutina: rutina, p_nombre: nombre })));
+    articulo.append(cabecera);
+  }
   function mostrarSerie(li, registro) {
     li.replaceChildren();
     const datos = ["Serie " + registro.set_number,
@@ -50,7 +76,11 @@
     const editar = nodo("button", "Editar peso", "editar-peso");
     editar.type = "button";
     editar.addEventListener("click", () => editarSerie(li, registro));
-    li.append(nodo("span", datos), editar);
+    const acciones = nodo("div", null, "acciones-serie-libro");
+    acciones.append(editar, botonEliminar("Eliminar serie " + registro.set_number,
+      "¿Quieres eliminar la serie " + registro.set_number + " de " + registro.exercise_name + "?",
+      () => cliente.rpc("eliminar_serie_libro", { p_id: registro.id })));
+    li.append(nodo("span", datos), acciones);
   }
   function editarSerie(li, registro) {
     const form = nodo("form", null, "form-editar-peso");
@@ -111,7 +141,7 @@
     const articulo = nodo("article", null, "historial-dia");
     const titulo = [primero.workout_date, primero.session_name, primero.variant ? "Rutina " + primero.variant : null,
       primero.intensity ? "Tipo " + primero.intensity : null].filter(Boolean).join(" · ");
-    articulo.append(nodo("h3", titulo));
+    cabeceraDia(articulo, titulo, primero.workout_date, primero.routine_id, primero.session_name);
     const clave = claveSesion(primero);
     const sesion = tiempos.get(clave);
     if (sesion) {
@@ -147,8 +177,8 @@
   });
   sesiones.filter(s => !mostradas.has(claveSesion(s))).forEach(s => {
     const articulo = nodo("article", null, "historial-dia");
-    articulo.append(nodo("h3", s.workout_date + " · " + s.session_name),
-      nodo("p", "Tiempo de rutina · " + tiempoLegible(s.duration_seconds), "tiempo-guardado"));
+    cabeceraDia(articulo, s.workout_date + " · " + s.session_name, s.workout_date, s.routine_id, s.session_name);
+    articulo.append(nodo("p", "Tiempo de rutina · " + tiempoLegible(s.duration_seconds), "tiempo-guardado"));
     panel.append(articulo);
   });
   if (errorTiempos) panel.append(nodo("p", "No se pudieron cargar los tiempos de sesión.", "historial-aviso"));
