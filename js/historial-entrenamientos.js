@@ -7,6 +7,23 @@
     return;
   }
   const usuarioId = auth.user.id;
+  try {
+    const clave = "libro_reinicio_v1:" + usuarioId;
+    const reinicio = JSON.parse(sessionStorage.getItem(clave) || "null");
+    sessionStorage.removeItem(clave);
+    if (reinicio && ["hipertrofia","fuerza","recomposicion"].includes(reinicio.rutina) && /^\d{4}-\d{2}-\d{2}$/.test(reinicio.fecha)) {
+      const aviso = document.createElement("section");
+      aviso.className = "aviso-reinicio";
+      const texto = document.createElement("p");
+      texto.textContent = "Día eliminado. Puedes empezar esa rutina desde cero.";
+      const enlace = document.createElement("a");
+      const parametros = new URLSearchParams({ rutina: reinicio.rutina, fecha: reinicio.fecha, reiniciar: "1" });
+      enlace.href = "entrenamiento.html?" + parametros.toString();
+      enlace.textContent = "Empezar rutina de cero";
+      aviso.append(texto, enlace);
+      panel.before(aviso);
+    }
+  } catch (_) {}
   const registros = [];
   for (let inicio = 0; ; inicio += 500) {
     const { data, error } = await cliente.from("entrenamiento_registros")
@@ -41,7 +58,7 @@
     if (clase) el.className = clase;
     return el;
   }
-  function botonEliminar(etiqueta, pregunta, accion) {
+  function botonEliminar(etiqueta, pregunta, accion, reinicio = null) {
     const boton = nodo("button", "×", "eliminar-libro");
     boton.type = "button";
     boton.title = etiqueta;
@@ -52,6 +69,14 @@
       try {
         const { error } = await accion();
         if (error) throw error;
+        if (reinicio) {
+          try {
+            const clave = "libro_posicion_v1:" + usuarioId;
+            const posicion = JSON.parse(localStorage.getItem(clave) || "null");
+            if (posicion?.rutina === reinicio.rutina && posicion?.fecha === reinicio.fecha) localStorage.removeItem(clave);
+            sessionStorage.setItem("libro_reinicio_v1:" + usuarioId, JSON.stringify(reinicio));
+          } catch (_) {}
+        }
         location.reload();
       } catch (_) {
         boton.disabled = false;
@@ -64,7 +89,7 @@
     const cabecera = nodo("div", null, "cabecera-dia-libro");
     cabecera.append(nodo("h3", titulo), botonEliminar("Eliminar rutina del día",
       "¿Quieres eliminar toda esta rutina del día " + fecha + "?",
-      () => cliente.rpc("eliminar_dia_libro", { p_fecha: fecha, p_rutina: rutina, p_nombre: nombre })));
+      () => cliente.rpc("eliminar_dia_libro", { p_fecha: fecha, p_rutina: rutina, p_nombre: nombre }), { fecha, rutina }));
     articulo.append(cabecera);
   }
   function mostrarSerie(li, registro) {
