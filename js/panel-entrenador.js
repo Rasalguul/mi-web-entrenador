@@ -117,7 +117,7 @@
           ejercicios.get(r.exercise_name).push(r);
         });
         ejercicios.forEach((filas, nombre) => {
-          articulo.append(elemento("strong", nombre));
+          articulo.append(elemento("strong", nombre.toLocaleUpperCase("es-ES")));
           const ul = elemento("ul");
           filas.sort((a,b) => a.set_number - b.set_number).forEach(r => {
             const valores = ["Serie " + r.set_number, r.weight_kg != null ? r.weight_kg + " kg" : null,
