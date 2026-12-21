@@ -556,14 +556,13 @@ function activarNavegacionEjercicios(contenedor) {
     resumen.innerHTML = '<span class="etiqueta">SESIÓN FINALIZADA</span><h3>Rutina finalizada</h3>' +
       '<p>Series guardadas: ' + guardadas + ' de ' + total + '.</p>' +
       '<p>Tiempo de rutina: ' + formatearTiempoSesion(relojSesion.duracion()) + '</p>' +
-      '<div class="acciones-resumen"><button type="button" class="boton-sustituir volver-rutina">Volver a la rutina</button>' +
-      '<button type="button" class="finalizar-dia">Finalizar día</button></div><p class="estado-finalizar-dia" role="status"></p>';
+      '<p>Si necesitas corregir un registro, hazlo en <a href="libros.html">Libros</a>.</p>' +
+      '<div class="acciones-resumen"><button type="button" class="finalizar-dia">Finalizar día</button></div><p class="estado-finalizar-dia" role="status"></p>';
     contenedor.appendChild(resumen);
-    const volver = resumen.querySelector(".volver-rutina");
     const dia = resumen.querySelector(".finalizar-dia");
     const estadoDia = resumen.querySelector(".estado-finalizar-dia");
     dia.addEventListener("click", async () => {
-      dia.disabled = volver.disabled = true;
+      dia.disabled = true;
       estadoDia.textContent = "Guardando rutina y cerrando sesión…";
       try {
         const guardada = await relojSesion.finalizar();
@@ -578,13 +577,8 @@ function activarNavegacionEjercicios(contenedor) {
       } catch (_) {
         estadoDia.textContent = "No se pudo cerrar la sesión. Inténtalo de nuevo.";
       } finally {
-        dia.disabled = volver.disabled = false;
+        dia.disabled = false;
       }
-    });
-    volver.addEventListener("click", () => {
-      resumen.remove();
-      controles.hidden = false;
-      mostrar(actual, true);
     });
     if (window.matchMedia("(max-width: 700px)").matches) centrarEnMovil(resumen);
     else resumen.scrollIntoView({ behavior: "smooth", block: "start" });
