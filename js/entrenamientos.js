@@ -100,6 +100,17 @@ function centrarEnMovil(elemento) {
   });
 }
 
+function fechaSolicitada() {
+  const fecha = parametros.get("fecha");
+  if (parametros.get("reiniciar") !== "1" || !/^\d{4}-\d{2}-\d{2}$/.test(fecha || "")) return null;
+  const valor = new Date(fecha + "T00:00:00Z");
+  return !Number.isNaN(valor.getTime()) && valor.toISOString().slice(0, 10) === fecha ? fecha : null;
+}
+function fechaParaRutina(id) {
+  if (posicionReanudada?.rutina === id) return posicionReanudada.fecha;
+  return (rutinaSolicitada === id ? fechaSolicitada() : null) || fechaLocal();
+}
+
 function mostrarAccesoHipertrofia() {
   contenidoRutina.innerHTML = '<div class="estado-vacio"><div class="estado-icono">🔒</div><h3>Rutina privada</h3><p>Inicia sesión con tu cuenta autorizada para consultar Hipertrofia.</p><a class="boton-sustituir" href="login.html?next=entrenamiento-hipertrofia">Iniciar sesión</a></div>';
 }
@@ -120,7 +131,9 @@ async function cargarCalendarioHipertrofia(enfocar = false, restaurar = false) {
   const fechaHoy = fechaLocal();
   const indiceHoy = data.calendario.findIndex(dia => dia.fecha === fechaHoy);
   const primerDiaFuturo = data.calendario.findIndex(dia => dia.fecha > fechaHoy);
-  const indiceGuardado = posicionReanudada?.rutina === "hipertrofia" ? data.calendario.findIndex(d => d.fecha === posicionReanudada.fecha) : -1;
+  const fechaElegida = posicionReanudada?.rutina === "hipertrofia" ? posicionReanudada.fecha :
+    (rutinaSolicitada === "hipertrofia" ? fechaSolicitada() : null);
+  const indiceGuardado = fechaElegida ? data.calendario.findIndex(d => d.fecha === fechaElegida) : -1;
   const indiceInicial = indiceGuardado >= 0 ? indiceGuardado : (indiceHoy >= 0 ? indiceHoy : (primerDiaFuturo >= 0 ? primerDiaFuturo : 0));
   const opciones = data.calendario.map((dia, indice) => {
     const fecha = new Date(dia.fecha + "T12:00:00");
@@ -209,7 +222,7 @@ function cargarRutina(id, enfocar = false, restaurar = false) {
   contenidoRutina.innerHTML = rutinaActual.bloques.map(b => '<section class="bloque"><h3>' +
     escaparHTML(b.nombre) + '</h3>' + b.ejercicios.map(crearEjercicio).join("") + '</section>').join("");
   const navegacion = activarNavegacionEjercicios(contenidoRutina);
-  restaurarSerieActual(navegacion, fechaLocal(), id, restaurar);
+  restaurarSerieActual(navegacion, fechaParaRutina(id), id, restaurar);
   if (enfocar) {
     centrarEnMovil(contenidoRutina.querySelector(".ejercicio"));
     guardarPosicion(contenidoRutina.querySelector(".ejercicio"));
@@ -391,7 +404,7 @@ function prepararRelojSesion(contenedor) {
   cerrarVistaReloj();
   const dia = sesionHipertrofia;
   const clave = {
-    fecha: dia?.fecha || fechaLocal(),
+    fecha: dia?.fecha || fechaParaRutina(rutinaActual === rutinas.fuerza ? "fuerza" : "recomposicion"),
     rutina: dia ? "hipertrofia" : (rutinaActual === rutinas.recomposicion ? "recomposicion" : "fuerza"),
     nombre: dia?.sesion || rutinaActual.nombre
   };
