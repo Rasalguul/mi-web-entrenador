@@ -158,7 +158,7 @@ function crearEjercicio(ejercicio) {
     ? (ejercicio.pesoObjetivo == null ? "Peso objetivo no indicado" : "Peso objetivo: " + ejercicio.pesoObjetivo + " kg") : null;
   const detalle = [ejercicio.series + " series", objetivo, peso, descanso ? descanso + "s descanso" : null].filter(Boolean).join(" · ");
   return '<article class="ejercicio" data-ejercicio="' + escaparHTML(ejercicio.id) + '" data-nombre="' + escaparHTML(ejercicio.nombre) + '" data-reps="' + escaparHTML(ejercicio.repeticiones?.min || "") + '" data-duracion="' + (ejercicio.duracionSegundos || "") + '" data-peso-objetivo="' + (ejercicio.pesoObjetivo ?? "") + '">' +
-    '<div class="ejercicio-cabecera"><div><span class="etiqueta">EJERCICIO</span><h4>' + escaparHTML(ejercicio.nombre) + '</h4></div></div>' +
+    '<div class="ejercicio-cabecera"><div><span class="etiqueta">EJERCICIO</span><h4>' + escaparHTML(ejercicio.nombre.toLocaleUpperCase('es-ES')) + '</h4></div></div>' +
     '<div class="objetivo">' + escaparHTML(detalle) + '</div>' +
     (ejercicio.nota ? '<p class="nota-ejercicio">' + escaparHTML(ejercicio.nota) + '</p>' : '') +
     '<div class="series">' + Array.from({length: ejercicio.series}, (_, i) =>
@@ -458,7 +458,7 @@ function activarNavegacionEjercicios(contenedor) {
     tarjetas.slice(actual + 1).forEach((tarjeta, posicion) => {
       const item = document.createElement("li");
       const numero = String(actual + posicion + 2).padStart(2, "0");
-      item.textContent = numero + " · " + (tarjeta.dataset.nombre || "Ejercicio");
+      item.textContent = numero + " · " + (tarjeta.dataset.nombre || "Ejercicio").toLocaleUpperCase("es-ES");
       listaProximos.appendChild(item);
     });
   }
