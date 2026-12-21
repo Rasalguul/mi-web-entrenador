@@ -139,3 +139,71 @@
   });
   if (errorTiempos) panel.append(nodo("p", "No se pudieron cargar los tiempos de sesión.", "historial-aviso"));
 })();
+
+(async function () {
+  const panel = document.getElementById("pdf-mensuales");
+  if (!panel) return;
+  const cliente = window.supabaseClient;
+  const mensaje = texto => { panel.textContent = texto; };
+  const { data: auth } = await cliente.auth.getUser();
+  if (!auth?.user) { mensaje("Inicia sesión para descargar tus PDF mensuales."); return; }
+  const uid = auth.user.id;
+  const meses = new Set();
+  try {
+    const { data: archivos, error: errorArchivos } = await cliente.from("libros_mensuales_pdf")
+      .select("mes").eq("user_id", uid);
+    if (errorArchivos) throw errorArchivos;
+    (archivos || []).forEach(a => meses.add(a.mes.slice(0, 7)));
+    for (const tabla of ["entrenamiento_registros", "entrenamiento_sesiones"]) {
+      for (let inicio = 0; ; inicio += 500) {
+        let consulta = cliente.from(tabla).select("workout_date,id").eq("user_id", uid)
+          .order("workout_date", { ascending: false }).order("id").range(inicio, inicio + 499);
+        if (tabla === "entrenamiento_sesiones") consulta = consulta.not("finished_at", "is", null);
+        const { data, error } = await consulta;
+        if (error) throw error;
+        (data || []).forEach(r => meses.add(r.workout_date.slice(0, 7)));
+        if (!data || data.length < 500) break;
+      }
+    }
+    const ahora = new Date();
+    const actual = ahora.getFullYear() + "-" + String(ahora.getMonth() + 1).padStart(2, "0");
+    const disponibles = [...meses].filter(m => m <= actual).sort().reverse();
+    if (!disponibles.length) { mensaje("Todavía no hay registros para crear un PDF mensual."); return; }
+    panel.replaceChildren();
+    for (const mes of disponibles) {
+      const fila = document.createElement("div");
+      fila.className = "pdf-mes";
+      const nombre = document.createElement("span");
+      const fecha = new Date(mes + "-01T12:00:00");
+      nombre.textContent = fecha.toLocaleDateString("es-ES", { month: "long", year: "numeric" }) +
+        (mes === actual ? " · En curso" : "");
+      const boton = document.createElement("button");
+      boton.type = "button";
+      boton.textContent = "Descargar PDF";
+      const estado = document.createElement("small");
+      estado.setAttribute("role", "status");
+      boton.addEventListener("click", async () => {
+        boton.disabled = true;
+        estado.textContent = "Preparando PDF…";
+        try {
+          const { data, error } = await cliente.rpc("descargar_libro_mensual", { p_mes: mes + "-01" });
+          if (error || !data) throw error || new Error("PDF vacío");
+          const bytes = Uint8Array.from(atob(data), c => c.charCodeAt(0));
+          const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+          const enlace = document.createElement("a");
+          enlace.href = url;
+          enlace.download = "libro-entrenamiento-" + mes + ".pdf";
+          document.body.append(enlace);
+          enlace.click();
+          enlace.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 30000);
+          estado.textContent = "PDF descargado.";
+        } catch (_) {
+          estado.textContent = "No se pudo descargar el PDF. Inténtalo de nuevo.";
+        } finally { boton.disabled = false; }
+      });
+      fila.append(nombre, boton, estado);
+      panel.append(fila);
+    }
+  } catch (_) { mensaje("No se pudieron cargar los PDF mensuales."); }
+})();
