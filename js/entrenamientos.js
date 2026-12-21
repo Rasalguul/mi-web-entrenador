@@ -379,15 +379,28 @@ function activarNavegacionEjercicios(contenedor) {
   const controles = document.createElement("nav");
   controles.className = "navegacion-ejercicios";
   controles.setAttribute("aria-label", "Navegación de ejercicios");
-  controles.innerHTML = '<div class="progreso-ejercicios" aria-live="polite"></div>' +
+  controles.innerHTML = '<div class="controles-principales"><div class="progreso-ejercicios" aria-live="polite"></div>' +
     '<div class="acciones-ejercicios"><button type="button" class="anterior-ejercicio">← Anterior</button>' +
     '<button type="button" class="siguiente-ejercicio">Siguiente ejercicio →</button>' +
-    '<button type="button" class="finalizar-rutina">Finalizar rutina</button></div>';
+    '<button type="button" class="finalizar-rutina">Finalizar rutina</button></div></div>' +
+    '<aside class="proximos-ejercicios" aria-label="Próximos ejercicios"><span>PRÓXIMOS EJERCICIOS</span><ol></ol></aside>';
   contenedor.appendChild(controles);
   const progreso = controles.querySelector(".progreso-ejercicios");
   const anterior = controles.querySelector(".anterior-ejercicio");
   const siguiente = controles.querySelector(".siguiente-ejercicio");
   const finalizar = controles.querySelector(".finalizar-rutina");
+  const listaProximos = controles.querySelector(".proximos-ejercicios ol");
+  const tituloProximos = controles.querySelector(".proximos-ejercicios span");
+  function mostrarProximos() {
+    listaProximos.replaceChildren();
+    tituloProximos.textContent = actual < tarjetas.length - 1 ? "PRÓXIMOS EJERCICIOS" : "ÚLTIMO EJERCICIO";
+    tarjetas.slice(actual + 1).forEach((tarjeta, posicion) => {
+      const item = document.createElement("li");
+      const numero = String(actual + posicion + 2).padStart(2, "0");
+      item.textContent = numero + " · " + (tarjeta.dataset.nombre || "Ejercicio");
+      listaProximos.appendChild(item);
+    });
+  }
   function actualizarAviso() {
     const ultimaSerie = tarjetas[actual]?.querySelector(".serie:last-child");
     const listo = !siguiente.disabled && !!ultimaSerie?.classList.contains("completada");
@@ -399,6 +412,7 @@ function activarNavegacionEjercicios(contenedor) {
     actual = Math.max(0, Math.min(indice, tarjetas.length - 1));
     tarjetas.forEach((tarjeta, i) => { tarjeta.hidden = i !== actual; });
     progreso.textContent = "Ejercicio " + (actual + 1) + " de " + tarjetas.length;
+    mostrarProximos();
     anterior.disabled = actual === 0;
     siguiente.disabled = actual === tarjetas.length - 1;
     actualizarAviso();
