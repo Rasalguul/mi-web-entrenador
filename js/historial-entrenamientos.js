@@ -121,7 +121,7 @@
     ejercicios.forEach((series, nombre) => {
       const bloque = nodo("div", null, "historial-ejercicio");
       const lista = nodo("ul");
-      bloque.append(nodo("strong", nombre), lista);
+      bloque.append(nodo("strong", nombre.toLocaleUpperCase("es-ES")), lista);
       series.forEach(r => {
         const li = nodo("li");
         mostrarSerie(li, r);
