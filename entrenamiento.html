@@ -42,6 +42,15 @@
 @media(max-width:700px){.navegacion-ejercicios{grid-template-columns:1fr;gap:13px}.proximos-ejercicios{border-left:0;border-top:1px solid #444;padding:10px 0 0}.proximos-ejercicios ol{display:flex;flex-wrap:wrap;gap:5px 14px;max-height:none}}
 .controles-reloj{display:flex;gap:6px;align-items:center}.controles-reloj button{display:grid;place-items:center;width:32px;height:30px;border:1px solid #ffd000;border-radius:6px;background:#ffd000;color:#111;font-size:15px;font-weight:bold;cursor:pointer;padding:0}.controles-reloj button:disabled{background:transparent;color:#888;border-color:#555;cursor:default}.controles-reloj button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .serie.serie-actual strong{display:flex;align-items:center;gap:6px}.serie.serie-actual strong::before{content:"";display:inline-block;width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#ff3030;box-shadow:0 0 5px rgba(255,48,48,.65);animation:parpadeo-serie-actual 1.2s ease-in-out infinite}@keyframes parpadeo-serie-actual{0%,100%{opacity:1}50%{opacity:.25}}@media(prefers-reduced-motion:reduce){.serie.serie-actual strong::before{animation:none}}
+@media(max-width:700px){
+  .serie{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .serie strong{grid-column:1/-1}
+  .serie input,.serie button{min-width:0;min-height:40px}
+  .acciones-ejercicios{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .acciones-ejercicios button{min-width:0}
+  .reloj-sesion .estado-reloj{flex-basis:100%}
+  .selector-dia{scroll-margin-top:70px}
+}
 </style>
 </head>
 <body>
@@ -55,5 +64,5 @@
 <section class="rutina"><div class="rutina-cabecera"><span class="etiqueta">RUTINA ACTIVA</span><h2 id="nombre-rutina">Hipertrofia</h2></div><div id="contenido-rutina"></div></section>
 </main>
 <div id="timer-panel" class="timer-panel"><div class="timer-label">DESCANSO</div><div id="timer" class="timer">00:00</div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase-client.js"></script><script src="js/session-nav.js"></script><script src="js/entrenamientos.js?v=mayusculas-7"></script><script src="js/notas-entrenador.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase-client.js"></script><script src="js/session-nav.js"></script><script src="js/entrenamientos.js?v=movil-8"></script><script src="js/notas-entrenador.js"></script>
 </body></html>
