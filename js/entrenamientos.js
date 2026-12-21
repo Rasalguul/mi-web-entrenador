@@ -311,32 +311,63 @@ function prepararRelojSesion(contenedor) {
   const panel = document.createElement("section");
   panel.className = "reloj-sesion";
   panel.innerHTML = '<div><span class="etiqueta">TIEMPO DE RUTINA</span><div class="tiempo-sesion" aria-live="off">00:00:00</div></div>' +
+    '<div class="controles-reloj"><button type="button" class="pausar-reloj" aria-label="Pausar tiempo" title="Pausar" disabled>⏸</button>' +
+    '<button type="button" class="reanudar-reloj" aria-label="Reanudar tiempo" title="Reanudar" disabled>▶</button></div>' +
     '<p class="estado-reloj" role="status">Cargando cronómetro…</p>';
   contenedor.insertBefore(panel, contenedor.firstChild);
   const tiempo = panel.querySelector(".tiempo-sesion");
   const estado = panel.querySelector(".estado-reloj");
+  const pausar = panel.querySelector(".pausar-reloj");
+  const reanudar = panel.querySelector(".reanudar-reloj");
+  let ocupado = false;
   let registro = null;
   let intervalo = null;
   let usuarioId = null;
   let peticion = 0;
   function pintarTiempo() {
     const segundos = registro?.finished_at ? registro.duration_seconds :
-      (registro ? Math.floor((Date.now() - Date.parse(registro.started_at)) / 1000) : 0);
+      (registro ? Math.max(0, Math.floor(((registro.paused_at ? Date.parse(registro.paused_at) : Date.now()) - Date.parse(registro.started_at)) / 1000 - Number(registro.paused_seconds || 0))) : 0);
     tiempo.textContent = formatearTiempoSesion(segundos);
   }
   function pintar() {
     clearInterval(intervalo);
     pintarTiempo();
+    pausar.disabled = ocupado || !registro || !!registro.finished_at || !!registro.paused_at;
+    reanudar.disabled = ocupado || !registro || !!registro.finished_at || !registro.paused_at;
     estado.textContent = registro?.finished_at ? "Tiempo guardado en Libros." :
-      (registro ? "Cronómetro en marcha." : "Se activará al guardar la primera serie.");
-    if (registro && !registro.finished_at) intervalo = setInterval(pintarTiempo, 1000);
+      (registro ? (registro.paused_at ? "Cronómetro en pausa." : "Cronómetro en marcha.") : "Se activará al guardar la primera serie.");
+    if (registro && !registro.finished_at && !registro.paused_at) intervalo = setInterval(pintarTiempo, 1000);
   }
+  async function cambiarPausa(pausarTiempo) {
+    if (ocupado || !registro || registro.finished_at) return;
+    ocupado = true;
+    ++peticion;
+    pausar.disabled = reanudar.disabled = true;
+    try {
+      const { data, error } = await cliente.rpc("controlar_pausa_entrenamiento", {
+        p_fecha: clave.fecha, p_rutina: clave.rutina, p_pausar: pausarTiempo
+      }).single();
+      if (relojSesionActivo !== control) return;
+      if (error || !data) throw new Error("No se pudo cambiar el cronómetro");
+      registro = data;
+      ocupado = false;
+      pintar();
+    } catch (_) {
+      ocupado = false;
+      if (relojSesionActivo !== control) return;
+      pintar();
+      estado.textContent = "No se pudo cambiar el cronómetro. Inténtalo de nuevo.";
+    }
+  }
+  pausar.addEventListener("click", () => cambiarPausa(true));
+  reanudar.addEventListener("click", () => cambiarPausa(false));
   const control = {
     elemento: panel,
     fecha: clave.fecha,
     limpiar: () => { ++peticion; clearInterval(intervalo); },
     duracion: () => registro?.duration_seconds || 0,
     actualizar: async () => {
+      if (ocupado) return;
       const numero = ++peticion;
       try {
         if (!usuarioId) {
@@ -365,6 +396,7 @@ function prepararRelojSesion(contenedor) {
       }
     },
     finalizar: async () => {
+      if (ocupado) return false;
       if (!registro) await control.actualizar();
       if (!registro) {
         estado.textContent = "Guarda la primera serie antes de finalizar.";
