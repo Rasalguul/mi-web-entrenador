@@ -436,4 +436,5 @@ function activarNavegacionEjercicios(contenedor) {
 }
 selector.forEach(b => b.addEventListener("click", () => cargarRutina(b.dataset.rutina)));
 const parametros = new URLSearchParams(location.search);
-cargarRutina(parametros.get("rutina") === "hipertrofia" ? "hipertrofia" : "recomposicion");
+const rutinaSolicitada = parametros.get("rutina");
+cargarRutina(Object.prototype.hasOwnProperty.call(rutinas, rutinaSolicitada) ? rutinaSolicitada : "hipertrofia");
