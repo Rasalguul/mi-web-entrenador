@@ -34,11 +34,11 @@
 .acciones-ejercicios .siguiente-ejercicio.siguiente-listo{animation:aviso-siguiente 1.4s ease-in-out infinite;outline:2px solid #ffd000;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.acciones-ejercicios .siguiente-ejercicio.siguiente-listo{animation:none;box-shadow:0 0 0 4px rgba(255,208,0,.3)}}
 
-.navegacion-ejercicios{display:grid;grid-template-columns:minmax(0,1fr) minmax(175px,28%);align-items:center;gap:18px}
-.proximos-ejercicios{border-left:1px solid #444;padding-left:16px;min-width:0}
-.proximos-ejercicios span{display:block;color:#aaa;font-size:10px;font-weight:bold;letter-spacing:.04em}
+.navegacion-ejercicios{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,28%);align-items:center;gap:18px}
+.proximos-ejercicios{display:block;border-left:1px solid #555;padding-left:16px;min-width:0}
+.proximos-ejercicios span{display:block;color:#ccc;font-size:11px;font-weight:bold;letter-spacing:.04em}
 .proximos-ejercicios ol{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:3px;max-height:140px;overflow:auto}
-.proximos-ejercicios li{font-size:12px;line-height:1.35;color:#bbb;overflow-wrap:anywhere}
+.proximos-ejercicios li{font-size:13px;line-height:1.35;color:#ddd;overflow-wrap:anywhere}
 @media(max-width:700px){.navegacion-ejercicios{grid-template-columns:1fr;gap:13px}.proximos-ejercicios{border-left:0;border-top:1px solid #444;padding:10px 0 0}.proximos-ejercicios ol{display:flex;flex-wrap:wrap;gap:5px 14px;max-height:none}}
 </style>
 </head>
@@ -53,5 +53,5 @@
 <section class="rutina"><div class="rutina-cabecera"><span class="etiqueta">RUTINA ACTIVA</span><h2 id="nombre-rutina">Hipertrofia</h2></div><div id="contenido-rutina"></div></section>
 </main>
 <div id="timer-panel" class="timer-panel"><div class="timer-label">DESCANSO</div><div id="timer" class="timer">00:00</div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase-client.js"></script><script src="js/session-nav.js"></script><script src="js/entrenamientos.js"></script><script src="js/notas-entrenador.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase-client.js"></script><script src="js/session-nav.js"></script><script src="js/entrenamientos.js?v=proximos-2"></script><script src="js/notas-entrenador.js"></script>
 </body></html>
