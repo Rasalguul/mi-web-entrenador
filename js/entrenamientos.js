@@ -250,24 +250,35 @@ async function completarSerie(boton, descanso) {
 
 function iniciarTemporizador(segundos) {
   clearInterval(temporizador);
+  const fin = Date.now() + segundos * 1000;
+  let ultimoSegundo = segundos;
   segundosRestantes = segundos;
+  timerPanel.classList.remove("terminado");
   timerPanel.classList.add("visible");
   actualizarTimer();
+  if (segundos <= 5 && segundos > 0) emitirPitido();
   temporizador = setInterval(() => {
-    segundosRestantes -= 1;
+    const restante = Math.max(0, Math.ceil((fin - Date.now()) / 1000));
+    if (restante === ultimoSegundo) return;
+    ultimoSegundo = restante;
+    segundosRestantes = restante;
     actualizarTimer();
-    if (segundosRestantes === 2) emitirPitido();
-    if (segundosRestantes <= 0) { clearInterval(temporizador); timerPanel.classList.add("terminado"); }
-  }, 1000);
+    if (restante > 0 && restante <= 5) emitirPitido();
+    if (restante === 0) {
+      clearInterval(temporizador);
+      temporizador = null;
+      timerPanel.classList.remove("visible", "terminado");
+    }
+  }, 100);
 }
 function actualizarTimer() {
   timer.textContent = String(Math.floor(segundosRestantes / 60)).padStart(2, "0") + ":" + String(segundosRestantes % 60).padStart(2, "0");
 }
 function prepararAudio() {
-  if (contextoAudio || !(window.AudioContext || window.webkitAudioContext)) return;
+  if (!(window.AudioContext || window.webkitAudioContext)) return;
   try {
-    contextoAudio = new (window.AudioContext || window.webkitAudioContext)();
-    contextoAudio.resume().catch(() => {});
+    if (!contextoAudio) contextoAudio = new (window.AudioContext || window.webkitAudioContext)();
+    if (contextoAudio.state === "suspended") contextoAudio.resume().catch(() => {});
   } catch (_) { contextoAudio = null; }
 }
 function emitirPitido() {
@@ -275,15 +286,18 @@ function emitirPitido() {
   try {
     const oscilador = contextoAudio.createOscillator();
     const volumen = contextoAudio.createGain();
-    oscilador.type = "sine";
-    oscilador.frequency.value = 880;
-    volumen.gain.setValueAtTime(0.001, contextoAudio.currentTime);
-    volumen.gain.exponentialRampToValueAtTime(0.7, contextoAudio.currentTime + 0.02);
-    volumen.gain.exponentialRampToValueAtTime(0.001, contextoAudio.currentTime + 0.3);
+    const ahora = contextoAudio.currentTime;
+    oscilador.type = "triangle";
+    oscilador.frequency.value = 1050;
+    volumen.gain.setValueAtTime(0.001, ahora);
+    volumen.gain.exponentialRampToValueAtTime(0.95, ahora + 0.015);
+    volumen.gain.setValueAtTime(0.95, ahora + 0.16);
+    volumen.gain.exponentialRampToValueAtTime(0.001, ahora + 0.23);
     oscilador.connect(volumen);
     volumen.connect(contextoAudio.destination);
-    oscilador.start();
-    oscilador.stop(contextoAudio.currentTime + 0.3);
+    oscilador.onended = () => { oscilador.disconnect(); volumen.disconnect(); };
+    oscilador.start(ahora);
+    oscilador.stop(ahora + 0.23);
   } catch (_) {}
 }
 function prepararRelojSesion(contenedor) {
