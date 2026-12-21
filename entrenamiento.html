@@ -30,9 +30,9 @@
 .empezar-sesion,.reloj-sesion a{border:0;border-radius:7px;background:#ffd000;color:#111;font-weight:bold;padding:11px 15px;cursor:pointer;text-decoration:none}
 .estado-reloj{font-size:12px;color:#bbb;margin:0}
 
-@keyframes aviso-siguiente{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(255,208,0,.2)}50%{opacity:.65;box-shadow:0 0 0 5px rgba(255,208,0,.3)}}
-.acciones-ejercicios .siguiente-ejercicio.siguiente-listo{animation:aviso-siguiente 1.4s ease-in-out infinite;outline:2px solid #ffd000;outline-offset:3px}
-@media(prefers-reduced-motion:reduce){.acciones-ejercicios .siguiente-ejercicio.siguiente-listo{animation:none;box-shadow:0 0 0 4px rgba(255,208,0,.3)}}
+@keyframes aviso-siguiente{0%,100%{outline-color:#ff3030}50%{outline-color:transparent}}
+.acciones-ejercicios .siguiente-ejercicio.siguiente-listo{animation:aviso-siguiente 1.4s ease-in-out infinite;outline:1px solid #ff3030;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.acciones-ejercicios .siguiente-ejercicio.siguiente-listo{animation:none;outline:1px solid #ff3030}}
 
 .navegacion-ejercicios{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,28%);align-items:center;gap:18px}
 .proximos-ejercicios{display:block;border-left:1px solid #555;padding-left:16px;min-width:0}
