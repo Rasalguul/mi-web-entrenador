@@ -201,8 +201,20 @@ async function cargarRegistros(fecha, rutinaId) {
   });
 }
 
+function actualizarSerieActual(tarjeta, visible = !tarjeta.hidden) {
+  const filas = Array.from(tarjeta.querySelectorAll(".serie"));
+  const actual = visible ? filas.find(fila => !fila.classList.contains("completada")) : null;
+  filas.forEach(fila => {
+    const activa = fila === actual;
+    fila.classList.toggle("serie-actual", activa);
+    if (activa) fila.setAttribute("aria-current", "step");
+    else fila.removeAttribute("aria-current");
+  });
+}
+
 function marcarSerieGuardada(row) {
   row.classList.add("completada");
+  actualizarSerieActual(row.closest(".ejercicio"));
   delete row.dataset.editando;
   row.querySelectorAll("input").forEach(input => { input.readOnly = true; });
   row.querySelector("button").textContent = "Editar";
@@ -215,6 +227,7 @@ async function completarSerie(boton, descanso) {
   const inputs = row.querySelectorAll("input");
   if (row.classList.contains("completada")) {
     row.classList.remove("completada");
+    actualizarSerieActual(card);
     row.dataset.editando = "true";
     inputs.forEach(input => { input.readOnly = false; });
     boton.textContent = "Guardar cambios";
@@ -458,7 +471,10 @@ function activarNavegacionEjercicios(contenedor) {
   actualizarAvisoSiguiente = actualizarAviso;
   function mostrar(indice, desplazar = false) {
     actual = Math.max(0, Math.min(indice, tarjetas.length - 1));
-    tarjetas.forEach((tarjeta, i) => { tarjeta.hidden = i !== actual; });
+    tarjetas.forEach((tarjeta, i) => {
+      tarjeta.hidden = i !== actual;
+      actualizarSerieActual(tarjeta, i === actual);
+    });
     progreso.textContent = "Ejercicio " + (actual + 1) + " de " + tarjetas.length;
     mostrarProximos();
     anterior.disabled = actual === 0;
