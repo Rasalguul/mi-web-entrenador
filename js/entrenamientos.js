@@ -318,6 +318,7 @@ function prepararRelojSesion(contenedor) {
     if (registro && !registro.finished_at) intervalo = setInterval(pintarTiempo, 1000);
   }
   const control = {
+    elemento: panel,
     fecha: clave.fecha,
     limpiar: () => { ++peticion; clearInterval(intervalo); },
     duracion: () => registro?.duration_seconds || 0,
@@ -386,6 +387,7 @@ function activarNavegacionEjercicios(contenedor) {
     '<aside class="proximos-ejercicios" aria-label="Próximos ejercicios"><span>PRÓXIMOS EJERCICIOS</span><ol></ol></aside>';
   contenedor.appendChild(controles);
   const progreso = controles.querySelector(".progreso-ejercicios");
+  progreso.after(relojSesion.elemento);
   const anterior = controles.querySelector(".anterior-ejercicio");
   const siguiente = controles.querySelector(".siguiente-ejercicio");
   const finalizar = controles.querySelector(".finalizar-rutina");
