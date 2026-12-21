@@ -294,8 +294,13 @@ async function completarSerie(boton, descanso) {
   });
   if (error) { alert("No se pudo guardar la serie. Inténtalo de nuevo."); return; }
   marcarSerieGuardada(row);
-  if (!esCorreccion) relojSesionActivo?.actualizar();
-  if (!esCorreccion && descanso > 0) iniciarTemporizador(descanso);
+  if (!esCorreccion) {
+    await relojSesionActivo?.actualizar();
+    const continuar = card.dispatchEvent(new CustomEvent("serie-guardada", {
+      cancelable: true, detail: row
+    }));
+    if (continuar && descanso > 0) iniciarTemporizador(descanso);
+  }
 }
 
 function iniciarTemporizador(segundos) {
@@ -524,14 +529,24 @@ function activarNavegacionEjercicios(contenedor) {
   }
   anterior.addEventListener("click", () => mostrar(actual - 1, true));
   siguiente.addEventListener("click", () => mostrar(actual + 1, true));
-  finalizar.addEventListener("click", async () => {
+  let finalizando = false;
+  async function finalizarSesion(automatico = false) {
+    if (finalizando) return;
     const total = tarjetas.reduce((n, t) => n + t.querySelectorAll(".serie").length, 0);
     const guardadas = tarjetas.reduce((n, t) => n + t.querySelectorAll(".serie.completada").length, 0);
-    if (guardadas < total && !confirm("Quedan series sin guardar. ¿Quieres finalizar igualmente?")) return;
+    if (!automatico && guardadas < total && !confirm("Quedan series sin guardar. ¿Quieres finalizar igualmente?")) return;
+    finalizando = true;
     finalizar.disabled = true;
-    const finalizada = await relojSesion.finalizar();
-    finalizar.disabled = false;
-    if (!finalizada) return;
+    let finalizada = false;
+    try {
+      finalizada = await relojSesion.finalizar();
+    } catch (_) {
+      alert("No se pudo finalizar la rutina. Inténtalo de nuevo.");
+    } finally {
+      finalizar.disabled = false;
+      finalizando = false;
+    }
+    if (!finalizada || !controles.isConnected) return;
     clearInterval(temporizador);
     timerPanel.classList.remove("visible", "terminado");
     tarjetas.forEach(t => { t.hidden = true; });
@@ -550,6 +565,14 @@ function activarNavegacionEjercicios(contenedor) {
     });
     if (window.matchMedia("(max-width: 700px)").matches) centrarEnMovil(resumen);
     else resumen.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  finalizar.addEventListener("click", () => finalizarSesion(false));
+  const ultimaTarjeta = tarjetas[tarjetas.length - 1];
+  ultimaTarjeta.addEventListener("serie-guardada", evento => {
+    const ultimaFila = ultimaTarjeta.querySelector(".serie:last-child");
+    if (evento.detail !== ultimaFila || !controles.isConnected) return;
+    evento.preventDefault();
+    finalizarSesion(true);
   });
   mostrar(0);
   return {
