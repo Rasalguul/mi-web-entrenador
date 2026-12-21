@@ -54,6 +54,28 @@ let interaccionInicial = false;
   window.addEventListener(evento, () => { interaccionInicial = true; }, { once: true, passive: true });
 });
 
+let posicionReanudada = null;
+let revisionPosicion = 0;
+async function guardarPosicion(tarjeta) {
+  if (!tarjeta) return;
+  const revision = ++revisionPosicion;
+  const contexto = contextoRegistro(tarjeta);
+  try {
+    const { data } = await cliente.auth.getSession();
+    if (revision !== revisionPosicion || !data?.session?.user) return;
+    localStorage.setItem("libro_posicion_v1:" + data.session.user.id, JSON.stringify({
+      rutina: contexto.routine_id, fecha: contexto.workout_date, ejercicio: tarjeta.dataset.ejercicio
+    }));
+  } catch (_) {}
+}
+async function borrarPosicion() {
+  ++revisionPosicion;
+  try {
+    const { data } = await cliente.auth.getSession();
+    if (data?.session?.user) localStorage.removeItem("libro_posicion_v1:" + data.session.user.id);
+  } catch (_) {}
+}
+
 async function restaurarSerieActual(navegacion, fecha, rutina, restaurar) {
   try {
     await cargarRegistros(fecha, rutina);
@@ -61,7 +83,8 @@ async function restaurarSerieActual(navegacion, fecha, rutina, restaurar) {
     // Si no se puede consultar el historial, se conserva la vista inicial.
     return;
   }
-  if (restaurar && !interaccionInicial) navegacion?.irASerieActual();
+  if (restaurar && !interaccionInicial) navegacion?.irASerieActual(posicionReanudada?.ejercicio);
+  posicionReanudada = null;
 }
 
 function centrarEnMovil(elemento) {
@@ -97,7 +120,8 @@ async function cargarCalendarioHipertrofia(enfocar = false, restaurar = false) {
   const fechaHoy = fechaLocal();
   const indiceHoy = data.calendario.findIndex(dia => dia.fecha === fechaHoy);
   const primerDiaFuturo = data.calendario.findIndex(dia => dia.fecha > fechaHoy);
-  const indiceInicial = indiceHoy >= 0 ? indiceHoy : (primerDiaFuturo >= 0 ? primerDiaFuturo : 0);
+  const indiceGuardado = posicionReanudada?.rutina === "hipertrofia" ? data.calendario.findIndex(d => d.fecha === posicionReanudada.fecha) : -1;
+  const indiceInicial = indiceGuardado >= 0 ? indiceGuardado : (indiceHoy >= 0 ? indiceHoy : (primerDiaFuturo >= 0 ? primerDiaFuturo : 0));
   const opciones = data.calendario.map((dia, indice) => {
     const fecha = new Date(dia.fecha + "T12:00:00");
     const detalle = dia.sesion === "Descanso" ? "Descanso" :
@@ -109,10 +133,14 @@ async function cargarCalendarioHipertrofia(enfocar = false, restaurar = false) {
   const select = document.getElementById("fecha-hipertrofia");
   select.addEventListener("change", () => {
     mostrarSesionHipertrofia(Number(select.value));
+    guardarPosicion(document.querySelector("#detalle-hipertrofia .ejercicio:not([hidden])"));
     centrarEnMovil(select.closest(".selector-dia"));
   });
   mostrarSesionHipertrofia(indiceInicial, restaurar);
-  if (enfocar) centrarEnMovil(select.closest(".selector-dia"));
+  if (enfocar) {
+    centrarEnMovil(select.closest(".selector-dia"));
+    guardarPosicion(document.querySelector("#detalle-hipertrofia .ejercicio:not([hidden])"));
+  }
 }
 
 function mostrarSesionHipertrofia(indice, restaurar = false) {
@@ -182,7 +210,10 @@ function cargarRutina(id, enfocar = false, restaurar = false) {
     escaparHTML(b.nombre) + '</h3>' + b.ejercicios.map(crearEjercicio).join("") + '</section>').join("");
   const navegacion = activarNavegacionEjercicios(contenidoRutina);
   restaurarSerieActual(navegacion, fechaLocal(), id, restaurar);
-  if (enfocar) centrarEnMovil(contenidoRutina.querySelector(".ejercicio"));
+  if (enfocar) {
+    centrarEnMovil(contenidoRutina.querySelector(".ejercicio"));
+    guardarPosicion(contenidoRutina.querySelector(".ejercicio"));
+  }
 }
 
 function crearEjercicio(ejercicio) {
@@ -294,6 +325,7 @@ async function completarSerie(boton, descanso) {
   });
   if (error) { alert("No se pudo guardar la serie. Inténtalo de nuevo."); return; }
   marcarSerieGuardada(row);
+  guardarPosicion(card);
   if (!esCorreccion) {
     await relojSesionActivo?.actualizar();
     const continuar = card.dispatchEvent(new CustomEvent("serie-guardada", {
@@ -523,6 +555,7 @@ function activarNavegacionEjercicios(contenedor) {
     siguiente.disabled = actual === tarjetas.length - 1;
     actualizarAviso();
     if (desplazar) {
+      guardarPosicion(tarjetas[actual]);
       if (window.matchMedia("(max-width: 700px)").matches) centrarEnMovil(tarjetas[actual]);
       else tarjetas[actual].scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -547,6 +580,7 @@ function activarNavegacionEjercicios(contenedor) {
       finalizando = false;
     }
     if (!finalizada || !controles.isConnected) return;
+    await borrarPosicion();
     clearInterval(temporizador);
     timerPanel.classList.remove("visible", "terminado");
     tarjetas.forEach(t => { t.hidden = true; });
@@ -593,10 +627,12 @@ function activarNavegacionEjercicios(contenedor) {
   });
   mostrar(0);
   return {
-    irASerieActual() {
+    irASerieActual(ejercicioPreferido) {
       if (!controles.isConnected) return;
+      const preferido = ejercicioPreferido ? tarjetas.findIndex(t => t.dataset.ejercicio === ejercicioPreferido) : -1;
       const indice = tarjetas.findIndex(tarjeta => tarjeta.querySelector(".serie:not(.completada)"));
-      mostrar(indice >= 0 ? indice : tarjetas.length - 1);
+      mostrar(preferido >= 0 ? preferido : (indice >= 0 ? indice : tarjetas.length - 1));
+      guardarPosicion(tarjetas[actual]);
       const destino = tarjetas[actual].querySelector(".serie-actual") || controles;
       requestAnimationFrame(() => {
         if (destino.isConnected && !interaccionInicial) destino.scrollIntoView({ block: "center", behavior: "auto" });
@@ -614,4 +650,24 @@ contenidoRutina.addEventListener("click", evento => {
 selector.forEach(b => b.addEventListener("click", () => cargarRutina(b.dataset.rutina, true)));
 const parametros = new URLSearchParams(location.search);
 const rutinaSolicitada = parametros.get("rutina");
-cargarRutina(Object.prototype.hasOwnProperty.call(rutinas, rutinaSolicitada) ? rutinaSolicitada : "hipertrofia", false, true);
+async function iniciarPaginaEntrenamiento() {
+  if (parametros.get("reanudar") === "1") {
+    try {
+      const { data } = await cliente.auth.getSession();
+      if (data?.session?.user) {
+        const guardada = JSON.parse(localStorage.getItem("libro_posicion_v1:" + data.session.user.id) || "null");
+        if (guardada && Object.prototype.hasOwnProperty.call(rutinas, guardada.rutina)) posicionReanudada = guardada;
+      }
+    } catch (_) {}
+    if (!posicionReanudada) {
+      const aviso = document.createElement("p");
+      aviso.className = "estado-reanudacion";
+      aviso.setAttribute("role", "status");
+      aviso.textContent = "No hay una rutina pendiente guardada en este dispositivo para esta cuenta.";
+      contenidoRutina.before(aviso);
+    }
+  }
+  const id = posicionReanudada?.rutina || (Object.prototype.hasOwnProperty.call(rutinas, rutinaSolicitada) ? rutinaSolicitada : "hipertrofia");
+  cargarRutina(id, false, true);
+}
+iniciarPaginaEntrenamiento();
