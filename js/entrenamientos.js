@@ -184,6 +184,10 @@ function mostrarSesionHipertrofia(indice, restaurar = false) {
       ' reps</p></div><div class="estado-vacio"><div class="estado-icono">🏋️</div><h3>Faltan ejercicios</h3><p>El Excel marca ABS, pero no incluye ejercicios abdominales.</p></div>';
     return;
   }
+  if (dia.sesion === "Cardio" && Number(dia.minutos) > 0) {
+    mostrarCardioMinutos(detalle, dia, indice, restaurar);
+    return;
+  }
   const ejercicios = plan.ejercicios
     .filter(e => e.grupo === dia.sesion && (!e.rutina || e.rutina === dia.rutina || e.rutina === "A y B"))
     .map(e => {
@@ -237,6 +241,21 @@ function cargarRutina(id, enfocar = false, restaurar = false) {
   }
 }
 
+function mostrarCardioMinutos(detalle, dia, indice, restaurar) {
+  const minutos = Number(dia.minutos);
+  detalle.innerHTML = '<div class="rutina-cabecera"><span class="etiqueta">SESIÓN DEL DÍA · ' +
+    escaparHTML(dia.fecha) + '</span><h3>' + escaparHTML(dia.dia + " · Cardio") + '</h3></div>' +
+    '<article class="ejercicio" data-ejercicio="hipertrofia-' + indice + '-cardio" data-nombre="Cardio" data-reps="" data-duracion="' + (minutos * 60) + '" data-peso-objetivo="">' +
+    '<div class="ejercicio-cabecera"><div><span class="etiqueta">CARDIO</span><h4>CARDIO</h4></div></div>' +
+    '<div class="objetivo">' + minutos + ' minutos</div><div class="series">' +
+    '<div class="serie" data-serie="1" data-minutos="true"><strong>Duración</strong>' +
+    '<input type="hidden" value=""><input type="number" min="1" step="1" value="' + minutos + '" aria-label="Minutos de cardio">' +
+    '<button type="button" onclick="completarSerie(this, 0)">✓ Guardar</button></div></div></article>';
+  rutinaActual.bloques = [{ nombre: "Cardio", ejercicios: [{ id: "hipertrofia-" + indice + "-cardio", nombre: "Cardio", duracionSegundos: minutos * 60 }] }];
+  const navegacion = activarNavegacionEjercicios(detalle);
+  restaurarSerieActual(navegacion, dia.fecha, "hipertrofia", restaurar);
+}
+
 function crearEjercicio(ejercicio) {
   const reps = ejercicio.repeticiones?.min
     ? (ejercicio.repeticiones.min === ejercicio.repeticiones.max ? ejercicio.repeticiones.min : ejercicio.repeticiones.min + "-" + ejercicio.repeticiones.max) : "-";
@@ -285,7 +304,7 @@ async function cargarRegistros(fecha, rutinaId) {
     const row = card?.querySelector('[data-serie="' + registro.set_number + '"]');
     if (!row) return;
     row.querySelectorAll("input")[0].value = registro.weight_kg ?? "";
-    row.querySelectorAll("input")[1].value = registro.reps ?? registro.duration_seconds ?? "";
+    row.querySelectorAll("input")[1].value = row.dataset.minutos ? (registro.duration_seconds ?? 0) / 60 : (registro.reps ?? registro.duration_seconds ?? "");
     marcarSerieGuardada(row);
   });
 }
@@ -321,7 +340,7 @@ async function completarSerie(boton, descanso) {
     inputs.forEach(input => { input.readOnly = false; });
     boton.textContent = "Guardar cambios";
     actualizarAvisoSiguiente?.();
-    inputs[0].focus();
+    inputs[row.dataset.minutos ? 1 : 0].focus();
     return;
   }
   const esCorreccion = row.dataset.editando === "true";
@@ -333,7 +352,7 @@ async function completarSerie(boton, descanso) {
     return;
   }
   const actual = contextoRegistro(card);
-  const duracion = actual.duration_seconds ? Number(inputs[1].value) || actual.duration_seconds : null;
+  const duracion = actual.duration_seconds ? (Number(inputs[1].value) * (row.dataset.minutos ? 60 : 1)) || actual.duration_seconds : null;
   const registro = {
     ...actual, user_id: userData.user.id, set_number: Number(row.dataset.serie),
     weight_kg: inputs[0].value === "" ? null : Number(inputs[0].value),
