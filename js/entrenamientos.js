@@ -250,10 +250,35 @@ function mostrarCardioMinutos(detalle, dia, indice, restaurar) {
     '<div class="objetivo">' + minutos + ' minutos</div><div class="series">' +
     '<div class="serie" data-serie="1" data-minutos="true"><strong>Duración</strong>' +
     '<input type="hidden" value=""><input type="number" min="1" step="1" value="' + minutos + '" aria-label="Minutos de cardio">' +
-    '<button type="button" onclick="completarSerie(this, 0)">✓ Guardar</button></div></div></article>';
+    '<button type="button" class="iniciar-cardio" onclick="iniciarCardioMinutos(this)">▶ Iniciar cardio</button></div></div></article>';
   rutinaActual.bloques = [{ nombre: "Cardio", ejercicios: [{ id: "hipertrofia-" + indice + "-cardio", nombre: "Cardio", duracionSegundos: minutos * 60 }] }];
   const navegacion = activarNavegacionEjercicios(detalle);
+  const tarjeta = detalle.querySelector(".ejercicio");
+  const reloj = relojSesionActivo;
+  let guardando = false;
+  let avisado = false;
+  reloj.elemento.addEventListener("objetivo-cardio", async () => {
+    if (guardando || !tarjeta.isConnected || tarjeta.querySelector(".completada")) return;
+    if (!avisado) { emitirPitido(); avisado = true; }
+    guardando = true;
+    try {
+      await completarSerie(tarjeta.querySelector("button"), 0);
+    } finally { guardando = false; }
+  });
   restaurarSerieActual(navegacion, dia.fecha, "hipertrofia", restaurar);
+}
+
+async function iniciarCardioMinutos(boton) {
+  prepararAudio();
+  boton.disabled = true;
+  try {
+    const iniciado = await relojSesionActivo?.iniciar();
+    if (iniciado) boton.textContent = "Cardio en marcha";
+    else { boton.disabled = false; boton.textContent = "▶ Iniciar cardio"; }
+  } catch (_) {
+    boton.disabled = false;
+    boton.textContent = "▶ Iniciar cardio";
+  }
 }
 
 function crearEjercicio(ejercicio) {
@@ -451,10 +476,16 @@ function prepararRelojSesion(contenedor) {
   let intervalo = null;
   let usuarioId = null;
   let peticion = 0;
+  let ultimoIntentoCardio = 0;
   function pintarTiempo() {
     const segundos = registro?.finished_at ? registro.duration_seconds :
       (registro ? Math.max(0, Math.floor(((registro.paused_at ? Date.parse(registro.paused_at) : Date.now()) - Date.parse(registro.started_at)) / 1000 - Number(registro.paused_seconds || 0))) : 0);
     tiempo.textContent = formatearTiempoSesion(segundos);
+    const objetivoCardio = dia?.sesion === "Cardio" ? Number(dia.minutos) * 60 : 0;
+    if (objetivoCardio > 0 && segundos >= objetivoCardio && registro && !registro.finished_at && !registro.paused_at && Date.now() - ultimoIntentoCardio > 10000) {
+      ultimoIntentoCardio = Date.now();
+      setTimeout(() => { if (relojSesionActivo === control) panel.dispatchEvent(new CustomEvent("objetivo-cardio")); }, 0);
+    }
   }
   function pintar() {
     clearInterval(intervalo);
@@ -493,6 +524,19 @@ function prepararRelojSesion(contenedor) {
     fecha: clave.fecha,
     limpiar: () => { ++peticion; clearInterval(intervalo); },
     duracion: () => registro?.duration_seconds || 0,
+    iniciar: async () => {
+      if (ocupado) return false;
+      try {
+        const { data, error } = await cliente.rpc("iniciar_sesion_entrenamiento", {
+          p_fecha: clave.fecha, p_rutina: clave.rutina, p_nombre: clave.nombre
+        }).single();
+        if (error || !data || relojSesionActivo !== control) throw new Error("No se pudo iniciar");
+        ++peticion;
+        registro = data;
+        pintar();
+        return !data.finished_at;
+      } catch (_) { estado.textContent = "No se pudo iniciar el cardio. Inicia sesión e inténtalo de nuevo."; return false; }
+    },
     actualizar: async () => {
       if (ocupado) return;
       const numero = ++peticion;
